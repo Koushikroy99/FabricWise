@@ -99,9 +99,9 @@ fabricwise assess --request examples/assessments/infiniband_active_ports.yaml
 | RoCEv2 PFC mismatch | NOT_READY | One scoped PFC state violates policy; other transport requirements pass |
 | InfiniBand active ports | INDETERMINATE | Transport requirements pass, but existing end-to-end operational evidence remains unestablished |
 
-These requests are separate from the six bundled CLI examples and portable
-console demo. Import them into the updated local Python-backed console
-or run them using the CLI. They use synthetic data, not measurements
+These requests are separate from the six bundled CLI examples, but included
+in the nine-scenario portable console. Select them in either console or
+run them using the CLI. They use synthetic data, not measurements
 of a real GPU cluster.
 
 The profile fields and evidence vocabulary are additive to the alpha

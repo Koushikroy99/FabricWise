@@ -26,7 +26,7 @@ async def local_only(request: Request, call_next):
     result = await call_next(request)
     result.headers["X-Content-Type-Options"] = "nosniff"
     result.headers["Content-Security-Policy"] = (
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "default-src 'self'; script-src 'self' 'sha256-jQcq/+/iJxYPsYOkvef0DYE9LvlRveka1wu9ozr0vWI='; style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'"
     )
     return result

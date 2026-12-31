@@ -9,6 +9,13 @@ from fabricwise.commands.inputs import checked_request
 from fabricwise.graph.builder import build_graph
 from fabricwise.reports import render
 
+EXTRA_EXAMPLES = {
+    "roce_v2_pfc_mismatch": "RoCEv2 PFC mismatch",
+    "infiniband_active_ports": "InfiniBand active ports",
+    "roce_v2_congestion": "RoCEv2 congestion diagnostics",
+}
+ROOT = Path(__file__).resolve().parents[2]
+
 
 def bundle(name, request):
     report = execute_request(request)
@@ -27,7 +34,7 @@ def bundle(name, request):
         edges.append({"source": source, "target": target, **attrs})
     return {
         "id": name,
-        "name": EXAMPLES.get(name, ("Imported assessment", ""))[0],
+        "name": EXTRA_EXAMPLES.get(name, EXAMPLES.get(name, ("Imported assessment", ""))[0]),
         "report": report.model_dump(mode="json"),
         "nodes": nodes,
         "edges": edges,
@@ -37,6 +44,9 @@ def bundle(name, request):
 
 
 def example(name):
+    if name in EXTRA_EXAMPLES:
+        path = ROOT / "examples" / "assessments" / (name + ".yaml")
+        return bundle(name, checked_request(read_document(path)))
     if name not in EXAMPLES:
         raise ValueError("Unknown example")
     with as_file(files("fabricwise.example_data").joinpath(name + ".yaml")) as path:
@@ -45,6 +55,6 @@ def example(name):
 
 if __name__ == "__main__":
     destination = Path(__file__).resolve().parents[1] / "public" / "assessments.json"
-    destination.write_text(json.dumps([example(name) for name in EXAMPLES], separators=(",", ":")),
+    destination.write_text(json.dumps([example(name) for name in (*EXAMPLES, *EXTRA_EXAMPLES)], separators=(",", ":")),
                            encoding="utf-8")
     print("Generated", destination)

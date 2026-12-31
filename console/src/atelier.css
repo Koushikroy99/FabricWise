@@ -419,3 +419,28 @@ table{font-size:12px;table-layout:auto}
 .chart-note{color:var(--muted);font-size:10px;border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
 @media(max-width:640px){.chart-row{grid-template-columns:98px minmax(0,1fr) 20px;gap:7px}.chart-axis{margin-left:105px;margin-right:27px}.map-panel .panel-header{flex-wrap:wrap}.map-panel .panel-actions{flex-wrap:wrap}}
 @media(min-width:801px){.explorer-popover{position:absolute;top:44px;right:0;width:min(700px,100%);margin:0;z-index:20;box-shadow:0 14px 46px #00000038}}
+
+
+/* Cable colors encode relationship types, not live link health. */
+:root{--cable-blue:#2868aa;--cable-green:#16805e;--cable-yellow:#a06d13;--cable-red:#ca424e;--cable-pulse:#114f8c}
+[data-theme="dark"]{--cable-blue:#6098d6;--cable-green:#54bd96;--cable-yellow:#d3ab5a;--cable-red:#e87882;--cable-pulse:#b2d7ff}
+.map-edge,.graph-edge{--cable-color:var(--cable-blue)}
+.map-edge.flagged,.graph-edge.cable-fault{--cable-color:var(--cable-red)}
+.graph-edge.cable-accelerator{--cable-color:var(--cable-green)}
+.graph-edge.cable-affinity{--cable-color:var(--cable-yellow)}
+.graph-edge.cable-ownership{--cable-color:var(--graph-edge)}
+.map-edge .cable-line,.graph-edge .cable-line{fill:none;stroke:var(--cable-color);stroke-width:1.6;transition:stroke-width .18s}
+.map-edge.flagged .cable-line,.graph-edge.cable-fault .cable-line{stroke:var(--cable-red);stroke-width:2.4}
+.map-edge:hover .cable-line,.graph-edge:hover .cable-line,.graph-edge:focus-visible .cable-line,.map-edge:focus-visible .cable-line,.graph-edge.selected-cable .cable-line{stroke:var(--cable-color);stroke-width:3}
+.cable-hit{fill:none;stroke:transparent;stroke-width:16}
+.cable-trace{fill:none;stroke:var(--cable-pulse);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:5 22;opacity:0;pointer-events:none}
+.map-edge:hover .cable-trace,.map-edge:focus-visible .cable-trace,.graph-edge:hover .cable-trace,.graph-edge:focus-visible .cable-trace{opacity:.9;animation:cable-trace 1.8s linear 2}
+@keyframes cable-trace{to{stroke-dashoffset:-54}}
+@media(prefers-reduced-motion:reduce){.cable-trace{animation:none!important;opacity:0!important}}
+.map-legend .line-key{background:var(--cable-blue)}
+.map-legend .flagged-key .line-key{background:var(--cable-red)}
+.legend .fabric-key{border-color:var(--cable-blue)}
+.legend .accelerator-key{border-color:var(--cable-green)}
+.legend .affinity-key{border-color:var(--cable-yellow)}
+.legend .ownership-key{border-color:var(--graph-edge)}
+.legend .issue-line{border-color:var(--cable-red)}

@@ -32,8 +32,9 @@ policy checks and cross-layer findings in a local engineering workspace.
 Open the [portable preview](console/FabricWise_Console_Preview.html) locally
 after cloning or downloading the repository, or follow the
 [local console installation guide](console/README.md) to import and evaluate
-embedded JSON requests through the Python-backed console. The six bundled
-portable assessments and the additional fabric scenarios are synthetic.
+embedded JSON requests through the Python-backed console. All nine portable
+assessments are synthetic, including the RoCEv2, InfiniBand and congestion
+scenarios. Double-clicking `console/index.html` also opens the offline preview.
 
 ## Why FabricWise?
 
@@ -58,6 +59,16 @@ resource affinity, bounded path redundancy and hypothetical failure impact.
 Modeled connectivity is not proof of operational routing or packet delivery.
 See [graph engine documentation](docs/GRAPH_ENGINE.md).
 
+### Accelerators and interconnects
+
+![Modeled GPU, NIC, accelerator and ownership relationships](console/screenshots/accelerators-desktop.png)
+
+Inspect explicit accelerator connections, GPU-to-NIC affinity and device
+ownership. Cable colors distinguish declared fabric links (blue),
+referenced link issues (red), accelerator connections (green) and
+affinity (amber). Hover or keyboard-focus a cable to trace the modeled
+relationship; animation is illustrative, not live packet traffic.
+
 ## GPU and workload validation
 
 Evaluate proposed resource allocations against compute, GPU capacity and memory,
@@ -67,6 +78,13 @@ negotiated link speed, fabric requirements, QoS and current evidence.
 
 Workload-specific requirements and classifications define the checks applied
 by the engine. A proposed allocation is not a resource reservation.
+
+### Candidate allocation
+
+![Candidate allocation of compute nodes and GPU resources](console/screenshots/allocation-desktop.png)
+
+Inspect the selected GPU and node resources separately from the complete
+infrastructure topology.
 
 ## RoCEv2 and InfiniBand
 
@@ -253,9 +271,9 @@ fabricwise assess --request examples/assessments/infiniband_active_ports.yaml
 fabricwise assess --request examples/assessments/roce_v2_congestion.yaml
 ```
 
-These three requests can also be imported into the Python-backed console
-after conversion to embedded JSON. They are not included in the six
-portable demo scenarios.
+These three requests are also embedded in the portable console, selectable
+by name, and can be re-evaluated in the Python-backed console. The six
+packaged CLI examples remain separate.
 
 ### Compare assessment snapshots
 
@@ -320,9 +338,9 @@ Reports are not authenticated operational proof. Review sensitive
 infrastructure metadata before sharing. Use trusted, operator-controlled
 local environments.
 
-Linux core and console software checks have been exercised; the latest
-combined independent GitHub CI and physical GPU/RDMA hardware verification
-remain pending.
+GitHub CI run #3 (commit `fd33b1f`) passed Linux, Windows, macOS and the
+console build/adapter checks. This subsequent console update requires its
+own CI run. Physical GPU/RDMA hardware validation remains pending.
 
 ## Documentation
 

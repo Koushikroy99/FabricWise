@@ -1,10 +1,11 @@
 """Local adapter contract and synthetic fixture parity (no network)."""
 import json
+import re
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from generate_data import example
+from generate_data import EXTRA_EXAMPLES, example
 from server import app
 
 from fabricwise.adapters.file_import import read_document
@@ -20,10 +21,13 @@ EXPECTED = {
     "degraded_network_link": "NOT_READY",
     "shared_failure_domain": "NOT_READY",
     "incomplete_evidence": "INDETERMINATE",
+    "roce_v2_pfc_mismatch": "NOT_READY",
+    "infiniband_active_ports": "INDETERMINATE",
+    "roce_v2_congestion": "NOT_READY",
 }
 
 
-@pytest.mark.parametrize("name", list(EXAMPLES))
+@pytest.mark.parametrize("name", [*EXAMPLES, *EXTRA_EXAMPLES])
 def test_engine_fixture_parity(name):
     response = CLIENT.get(f"/api/v1/examples/{name}")
     assert response.status_code == 200
@@ -79,3 +83,13 @@ def test_transport_import(name, expected, key, status):
     assert assessment["overall_readiness"] == expected
     assert any(f["requirement_id"] == key and f["status"] == status
                for f in assessment["policy_findings"])
+
+
+def test_portable_snapshot_parity():
+    source = (ROOT / "console/FabricWise_Console_Preview.html").read_text(encoding="utf-8")
+    embedded = re.search(r'<script type="application/json" id="fabricwise-data">(.*?)</script>', source, re.S)
+    assert embedded is not None
+    data = json.loads(embedded.group(1))
+    expected = json.loads((ROOT / "console/public/assessments.json").read_text(encoding="utf-8"))
+    assert data == expected
+    assert {item["id"] for item in data} == set(EXAMPLES) | set(EXTRA_EXAMPLES)

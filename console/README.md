@@ -9,9 +9,12 @@ from the engine or its validated snapshot graph.
 ## Open immediately (offline)
 
 Open `FabricWise_Console_Preview.html` directly in a modern browser. It is
-a single-file read-only preview with six genuine engine-generated synthetic
+a single-file read-only preview with nine genuine engine-generated synthetic
 reports, graph projections, search/filter and report downloads. It does not
-run Python or support importing/rerunning inputs in this mode.
+run Python or support importing/rerunning inputs in this mode. The three
+additional fabric scenarios are selectable alongside the six CLI examples.
+Opening source `console/index.html` directly redirects to the portable preview.
+The built console must be served by the local Python adapter for import and re-run.
 
 ## Full local console
 
@@ -70,7 +73,11 @@ evidence, then follow an evidence or resource ID into the explorer. Graph
 Fabric view projects declared port-to-port cables onto their real owners;
 raw port endpoints remain visible on selection and in the relationship table.
 Accelerators tab displays explicit PCIe/NVLink relationships, ownership
-and affinity when modeled. Neither view proves routing or packet delivery.
+and affinity when modeled. Blue denotes declared physical cables, red denotes
+referenced link issues, green denotes explicit accelerator connections, and
+amber denotes affinity. Hover or focus to trace a relationship; animation
+is not live traffic and respects reduced-motion preferences. Neither view
+proves routing or packet delivery.
 The console displays evidence-based records, not live telemetry or confidence estimates.
 
 ## Verification
@@ -89,5 +96,5 @@ For the browser smoke test, install Playwright Chromium (or set CHROMIUM_PATH
 to an existing Chromium executable), start the local server, and run
 `node console/tools/smoke.cjs`. The smoke test writes screenshots to the
 system temp directory. Browser verification uses Linux Chromium at
-1536×850 and 390×844. Full WCAG 2.2 AA audit, native Windows/macOS, and
+1536×950 and 390×844. Full WCAG 2.2 AA audit, native Windows/macOS browser testing, and
 public multi-user deployment remain unverified.
