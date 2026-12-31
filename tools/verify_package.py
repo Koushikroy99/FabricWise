@@ -1,4 +1,5 @@
 """Verify an installed wheel outside the repository with preinstalled dependencies."""
+
 import json
 import os
 import subprocess
@@ -18,47 +19,163 @@ EXPECTED = {
 
 def verify(dist: Path) -> None:
     wheel, = sorted(dist.resolve().glob("*.whl"))
+
     with tempfile.TemporaryDirectory(prefix="fabricwise-verify-") as directory:
         root = Path(directory)
-        # Development dependencies may be in an enclosing virtualenv.
-        # Install the wheel into that interpreter's independent target folder,
-        # ensuring import resolution from installed wheel, not checkout.
+
+        # Install the wheel into an independent target directory.
         target = root / "installed"
-        subprocess.run([sys.executable, "-m", "pip", "install", "--no-index", "--no-deps",
-                        "--target", str(target), str(wheel)], check=True)
-        # Use current interpreter for known dependencies, installed target for
-        # FabricWise; the wheel's generated console script calls this interpreter.
-        scripts = target / ("Scripts" if os.name == "nt" else "bin")
-        executable = scripts / ("fabricwise.exe" if os.name == "nt" else "fabricwise")
-        assert executable.is_file()
-        environ = {**os.environ, "PYTHONPATH": str(target), "PYTHONUTF8": "1"}
+
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "--no-index",
+                "--no-deps",
+                "--target",
+                str(target),
+                str(wheel),
+            ],
+            check=True,
+        )
+
+        # Locate the installed CLI across supported operating systems.
+        executable_name = (
+            "fabricwise.exe" if os.name == "nt" else "fabricwise"
+        )
+
+        candidates = [
+            target / "bin" / executable_name,
+            target / "Scripts" / executable_name,
+        ]
+
+        executable = next(
+            (path for path in candidates if path.is_file()),
+            None,
+        )
+
+        assert executable is not None, (
+            f"CLI executable not found: {candidates}"
+        )
+
+        environ = {
+            **os.environ,
+            "PYTHONPATH": str(target),
+            "PYTHONUTF8": "1",
+        }
 
         def invoke(*args: str, expected: int = 0) -> str:
-            result = subprocess.run([str(executable), *args], cwd=root, env=environ,
-                                    capture_output=True, encoding="utf-8", check=False)
-            assert result.returncode == expected, (args, result.returncode, result.stderr)
+            result = subprocess.run(
+                [str(executable), *args],
+                cwd=root,
+                env=environ,
+                capture_output=True,
+                encoding="utf-8",
+                check=False,
+            )
+
+            assert result.returncode == expected, (
+                args,
+                result.returncode,
+                result.stderr,
+            )
+
             return result.stdout
 
         assert "FabricWise" in invoke("--version")
         assert "assess" in invoke("--help")
         assert "SYNTHETIC" in invoke("examples")
+
         package = target / "fabricwise" / "example_data"
+
         for name, expected in EXPECTED.items():
             source = package / f"{name}.yaml"
             report = root / f"{name}.json"
-            raw = invoke("examples", "run", name, "--format", "json", expected=expected)
+
+            raw = invoke(
+                "examples",
+                "run",
+                name,
+                "--format",
+                "json",
+                expected=expected,
+            )
+
             parsed = json.loads(raw)
+
             assert parsed["synthetic"] is True
-            assert invoke("validate", "--type", "request", str(source)).startswith("VALID")
-            invoke("assess", "--request", str(source), "--format", "json", "--output", str(report), expected=expected)
+
+            assert invoke(
+                "validate",
+                "--type",
+                "request",
+                str(source),
+            ).startswith("VALID")
+
+            invoke(
+                "assess",
+                "--request",
+                str(source),
+                "--format",
+                "json",
+                "--output",
+                str(report),
+                expected=expected,
+            )
+
             assert report.read_text(encoding="utf-8") == raw
-            assert json.loads(invoke("report", "--input", str(report), "--format", "json")) == parsed
-            assert "FABRICWISE ASSESSMENT" in invoke("report", "--input", str(report), "--format", "terminal")
-            assert "# FabricWise assessment" in invoke("report", "--input", str(report), "--format", "markdown")
-            invoke("assess", "--request", str(source), "--output", str(report), expected=4)
-            print(name, parsed["assessment"]["overall_readiness"], expected)
+
+            assert json.loads(
+                invoke(
+                    "report",
+                    "--input",
+                    str(report),
+                    "--format",
+                    "json",
+                )
+            ) == parsed
+
+            assert "FABRICWISE ASSESSMENT" in invoke(
+                "report",
+                "--input",
+                str(report),
+                "--format",
+                "terminal",
+            )
+
+            assert "# FabricWise assessment" in invoke(
+                "report",
+                "--input",
+                str(report),
+                "--format",
+                "markdown",
+            )
+
+            invoke(
+                "assess",
+                "--request",
+                str(source),
+                "--output",
+                str(report),
+                expected=4,
+            )
+
+            print(
+                name,
+                parsed["assessment"]["overall_readiness"],
+                expected,
+            )
+
         invoke("assess", expected=3)
-        invoke("report", "--input", str(root / "absent.json"), expected=4)
+
+        invoke(
+            "report",
+            "--input",
+            str(root / "absent.json"),
+            expected=4,
+        )
 
 
 if __name__ == "__main__":
