@@ -5,8 +5,8 @@ from fabricwise.policies.registry import RuleRegistry, default_registry
 
 def test_fixed_registry():
     registry = default_registry()
-    assert len(registry.rules) == 8
-    assert len({r.id for r in registry.rules}) == 8
+    assert len(registry.rules) == 11
+    assert len({r.id for r in registry.rules}) == 11
     assert all(r.description and r.requirement_ids for r in registry.rules)
 
 

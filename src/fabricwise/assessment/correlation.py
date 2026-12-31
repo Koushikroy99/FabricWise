@@ -31,7 +31,7 @@ def network_required(policy: WorkloadPolicy, a: CandidateAllocation) -> bool:
     n = policy.workload.network
     return bool(a.nic_ids or a.fabric_ids or a.endpoints or n.rdma_required or n.allowed_fabrics
                 or n.required_rdma_protocols or n.min_link_speed_bps is not None
-                or n.min_independent_paths is not None or n.path_diversity or n.qos)
+                or n.min_independent_paths is not None or n.path_diversity or n.qos or n.roce_v2 or n.infiniband)
 
 
 def candidate_network(model: InfrastructureGraph, a: CandidateAllocation) -> CandidateNetwork:

@@ -14,6 +14,7 @@ modify infrastructure. See QUICKSTART.md for installation.
 | fabricwise report | Render saved version 1.0 JSON, without assessment |
 | fabricwise examples | List, show or run installed synthetic examples |
 | fabricwise check-model | Existing structural snapshot JSON check |
+| fabricwise collect | Collect explicitly mapped, local read-only device evidence |
 
 Use each command's --help for options.
 
@@ -79,6 +80,12 @@ List and show use terminal format; run accepts all report formats.
 Report requires a generated schema 1.0 JSON file and does not rerun the
 engine. Report validates schema, identity and summary consistency, not
 authenticity or correctness of historical source evidence.
+
+## Local telemetry
+
+The optional collect command writes a separate JSON evidence document. See
+[local telemetry and congestion diagnostics](LOCAL_TELEMETRY.md) for device mapping,
+collection options and scope limitations. No assessment triggers collection.
 
 ## Stable exit codes
 

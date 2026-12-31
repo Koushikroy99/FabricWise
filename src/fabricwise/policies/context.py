@@ -3,6 +3,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
+from fabricwise.checks import congestion
+from fabricwise.checks.transport import evidence_requirements
 from fabricwise.evidence import (
     ClaimRequest,
     ResolutionReport,
@@ -83,12 +85,29 @@ def build_context(snapshot: InfrastructureSnapshot, policy: WorkloadPolicy, reco
     select("network_adapters", scope.adapter_ids,
            {a.id for a in snapshot.network_adapters if a.node_id in selected["nodes"]})
     select("fabrics", scope.fabric_ids)
+    host_ports = {p.id for p in snapshot.network_ports if p.owner_type == "network_adapter"
+                  and p.owner_id in selected["network_adapters"]}
+    selected["host_network_ports"] = tuple(sorted(set(selected["network_ports"]) & host_ports))
+    invalid["host_network_ports"] = invalid["network_ports"]
     requirements = {}
     for attribute, req in sorted(policy.workload.evidence_requirements.items()):
         canonical = canonical_attribute(attribute)
         if canonical in requirements:
             raise ValueError(f"Duplicate semantic evidence requirement: {canonical}")
         requirements[canonical] = req
+    for attribute, required in {**evidence_requirements(policy.workload.network),
+                                **congestion.evidence_requirements(policy.workload.network)}.items():
+        if attribute in requirements:
+            explicit = requirements[attribute]
+            if (explicit.required_type != required.required_type
+                    or explicit.max_age_seconds is None
+                    or required.max_age_seconds is None
+                    or explicit.max_age_seconds > required.max_age_seconds
+                    or explicit.measurement_scope != required.measurement_scope
+                    or (required.measurement_method is not None and explicit.measurement_method != required.measurement_method)):
+                raise ValueError(f"Evidence requirement for {attribute} weakens or changes transport policy")
+        else:
+            requirements[attribute] = required
     requests = []
     for attr, req in requirements.items():
         try:
@@ -96,6 +115,9 @@ def build_context(snapshot: InfrastructureSnapshot, policy: WorkloadPolicy, reco
         except ValueError:
             continue  # evidence rules retain an explicit UNKNOWN for unsupported claims
         for section in spec.resource_sections:
+            if (section == "network_ports" and attr in congestion.HOST_ATTRIBUTES
+                    and policy.workload.network.congestion is not None):
+                section = "host_network_ports"
             for resource_id in sorted(set(selected.get(section, ()) + invalid.get(section, ()))):
                 requests.append(ClaimRequest(resource_id=resource_id, attribute=attr, requirement=req))
     report = resolve_evidence(snapshot, records, requests, as_of=stamp)

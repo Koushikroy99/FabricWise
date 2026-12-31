@@ -2,7 +2,14 @@
 from dataclasses import dataclass
 from typing import Callable
 
-from fabricwise.checks import compute, consistency, evidence, network
+from fabricwise.checks import (
+    compute,
+    congestion,
+    consistency,
+    evidence,
+    network,
+    transport,
+)
 from fabricwise.models.assessment import Finding
 from fabricwise.models.workload import Classification
 
@@ -40,6 +47,14 @@ def default_registry():
              "network.fabric", "network.rdma_protocol", "network.rdma_capability"), ("link_operational_status",), network.connectivity),
         Rule("FW-NET-003", "Modeled path redundancy", ("network.redundancy",), (), network.redundancy),
         Rule("FW-NET-004", "Declared QoS", ("network.qos",), (), consistency.qos),
+        Rule("FW-NET-005", "Observed RoCEv2 transport", ("network.roce_v2.scope", "network.roce_v2.roce_dscp_priority",
+             "network.roce_v2.roce_pfc_state", "network.roce_v2.roce_ecn_state", "network.roce_v2.roce_mtu"), (), transport.evaluate_roce),
+        Rule("FW-NET-006", "Observed InfiniBand transport", ("network.infiniband.scope", "network.infiniband.ib_port_state",
+             "network.infiniband.ib_active_mtu", "network.infiniband.ib_subnet_manager_state"), (), transport.evaluate_ib),
+        Rule("FW-NET-007", "Observed host congestion and DCQCN", ("network.congestion.scope",
+             "network.congestion.dcqcn_state", "network.congestion.roce_ecn_marked_rate",
+             "network.congestion.roce_cnp_ignored_rate", "network.congestion.interface_rx_drop_rate",
+             "network.congestion.roce_cnp_sent_rate", "network.congestion.roce_cnp_handled_rate"), (), congestion.evaluate),
         Rule("FW-EVID-001", "Freshness", ("evidence.freshness",), ("policy-selected claims",), evidence.freshness),
         Rule("FW-EVID-002", "Conflicts", ("evidence.conflicts",), ("policy-selected claims",), evidence.conflicts),
     ])

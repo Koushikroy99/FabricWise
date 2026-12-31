@@ -74,6 +74,37 @@ class QoSRequirement(StrictModel):
 class ComputeRequirements(StrictModel):
     required_gpu_count: int = Field(ge=0, strict=True)
     min_gpu_memory_bytes: int | None = Field(default=None, ge=0, strict=True)
+class RoCEv2Requirements(StrictModel):
+    dscp: int = Field(ge=0, le=63, strict=True)
+    priority: int = Field(ge=0, le=7, strict=True)
+    pfc_enabled: bool = Field(strict=True)
+    ecn_enabled: bool = Field(strict=True)
+    min_mtu_bytes: int = Field(gt=0, strict=True)
+    max_age_seconds: int = Field(gt=0, strict=True)
+
+
+class InfiniBandRequirements(StrictModel):
+    min_active_mtu_bytes: int = Field(gt=0, strict=True)
+    require_subnet_manager: bool = Field(default=True, strict=True)
+    max_age_seconds: int = Field(gt=0, strict=True)
+
+
+class CongestionRequirements(StrictModel):
+    require_dcqcn: bool = Field(default=True, strict=True)
+    max_ecn_marked_per_second: int | None = Field(default=None, ge=0, strict=True)
+    max_cnp_ignored_per_second: int | None = Field(default=None, ge=0, strict=True)
+    max_rx_drops_per_second: int | None = Field(default=None, ge=0, strict=True)
+    max_cnp_sent_per_second: int | None = Field(default=None, ge=0, strict=True)
+    max_cnp_handled_per_second: int | None = Field(default=None, ge=0, strict=True)
+    max_age_seconds: int = Field(gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def nonempty(self):
+        if not self.require_dcqcn and all(v is None for k, v in self.model_dump().items() if k.startswith("max_") and k != "max_age_seconds"):
+            raise ValueError("Congestion policy must specify DCQCN or a counter threshold")
+        return self
+
+
 class NetworkRequirements(StrictModel):
     rdma_required: bool = False
     allowed_fabrics: list[str] = Field(default_factory=list)
@@ -82,6 +113,17 @@ class NetworkRequirements(StrictModel):
     min_independent_paths: int | None = Field(default=None, ge=1, strict=True)
     path_diversity: Literal["link", "switch", "node", "failure_domain"] | None = None
     qos: QoSRequirement | None = None
+    roce_v2: RoCEv2Requirements | None = None
+    infiniband: InfiniBandRequirements | None = None
+    congestion: CongestionRequirements | None = None
+
+    @model_validator(mode="after")
+    def single_transport_scope(self):
+        if self.roce_v2 is not None and self.infiniband is not None:
+            raise ValueError("Assess RoCEv2 and InfiniBand in separate transport-scoped requests")
+        if self.congestion is not None and self.roce_v2 is None:
+            raise ValueError("Congestion requirements require a RoCEv2 policy")
+        return self
 class EvidenceRequirement(StrictModel):
     required_type: EvidenceType
     max_age_seconds: int | None = Field(default=None, ge=0, strict=True)

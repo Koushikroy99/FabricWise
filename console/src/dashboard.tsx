@@ -6,7 +6,23 @@ const categories=[{key:'PASS',label:'Passed',tone:'good',icon:CheckCircle2},{key
 const name=(f:Finding)=>f.requirement_id||f.rule_id;
 export const friendly=(f:Finding)=> {
  const k=name(f);
- const labels:Record<string,string>={'network.speed':'Negotiated link speed','network.operational_connectivity':'Operational connectivity','compute.memory_capacity':'GPU memory capacity','compute.memory_available':'Available GPU memory','compute.allocatable':'GPU allocation evidence','cross.gpu_nic':'GPU-to-NIC relationship'};
+ const labels:Record<string,string>={'network.speed':'Negotiated link speed','network.operational_connectivity':'Operational connectivity','compute.memory_capacity':'GPU memory capacity','compute.memory_available':'Available GPU memory','compute.allocatable':'GPU allocation evidence','cross.gpu_nic':'GPU-to-NIC relationship',
+ 'network.roce_v2.scope':'RoCEv2 fabric scope',
+ 'network.roce_v2.roce_dscp_priority':'RoCEv2 DSCP-to-priority mapping',
+ 'network.roce_v2.roce_pfc_state':'RoCEv2 priority flow control (PFC)',
+ 'network.roce_v2.roce_ecn_state':'RoCEv2 ECN state',
+ 'network.roce_v2.roce_mtu':'RoCEv2 port MTU',
+ 'network.infiniband.scope':'InfiniBand fabric scope',
+ 'network.infiniband.ib_port_state':'InfiniBand port state',
+ 'network.infiniband.ib_active_mtu':'InfiniBand active MTU',
+ 'network.infiniband.ib_subnet_manager_state':'InfiniBand subnet manager',
+ 'network.congestion.scope':'Congestion evidence scope',
+ 'network.congestion.dcqcn_state':'DCQCN enablement evidence',
+ 'network.congestion.roce_ecn_marked_rate':'ECN-marked RoCE packet rate',
+ 'network.congestion.roce_cnp_ignored_rate':'Ignored CNP rate',
+ 'network.congestion.roce_cnp_sent_rate':'Sent CNP rate',
+ 'network.congestion.roce_cnp_handled_rate':'Handled CNP rate',
+ 'network.congestion.interface_rx_drop_rate':'Interface RX drop rate'};
  if(labels[k])return labels[k];
  if(k.includes('shared_failure_domain'))return 'Shared failure domain';
  if(k.includes('reduced_redundancy'))return 'Reduced redundancy';

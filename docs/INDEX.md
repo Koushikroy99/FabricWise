@@ -14,6 +14,8 @@
 - [Graph engine](GRAPH_ENGINE.md)
 - [Policy engine](POLICY_ENGINE.md)
 - [Policy reference](POLICY_REFERENCE.md)
+- [RoCEv2 and InfiniBand transport validation](FABRIC_TRANSPORT_VALIDATION.md)
+- [Local hardware telemetry and congestion diagnostics](LOCAL_TELEMETRY.md)
 - [Assessment engine](ASSESSMENT_ENGINE.md)
 - [CLI reference](CLI_REFERENCE.md)
 - [Report format](REPORT_FORMATS.md)

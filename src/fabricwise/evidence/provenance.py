@@ -1,21 +1,19 @@
 """Preserve all original record fields and normalization outcomes."""
 
 import json
-from decimal import Decimal
-from typing import Literal
 
 from pydantic import Field
 
 from fabricwise.models.common import StrictModel
 from fabricwise.models.evidence import Evidence
 
-from .consistency import normalize_value, semantic_spec
+from .consistency import EvidenceValue, normalize_value, semantic_spec
 
 
 class Provenance(StrictModel):
     original: Evidence
     canonical_attribute: str | None = None
-    normalized_value: Decimal | Literal["UP", "DOWN", "AVAILABLE", "UNAVAILABLE"] | None = None
+    normalized_value: EvidenceValue | None = None
     normalized_unit: str | None = None
     issues: list[str] = Field(default_factory=list)
 

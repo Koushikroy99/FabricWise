@@ -11,118 +11,169 @@
   [![Stage](https://img.shields.io/badge/Stage-alpha-orange.svg)](CHANGELOG.md)
 
   [Quickstart](docs/QUICKSTART.md) · [Documentation](docs/INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md)
-
 </div>
 
-FabricWise is an open-source, vendor-neutral, offline-first infrastructure
-validation framework for AI infrastructure, GPU clusters and high-performance
-computing (HPC) environments.
+FabricWise is an open-source, vendor-neutral infrastructure validation framework
+for AI infrastructure, GPU clusters and high-performance computing (HPC).
+It combines infrastructure inventory, modeled topology, operational evidence
+and workload-specific policies to assess whether a proposed resource
+allocation meets declared workload requirements.
 
-It combines infrastructure inventory, physical topology, operational evidence
-and workload-specific policies to assess whether a proposed infrastructure
-allocation meets the requirements of a particular workload.
+The assessment engine is offline-first. An optional local collector exports
+hardware observations for subsequent assessment.
 
-## Explore the console
+## Engineering console
 
-The FabricWise engineering console provides a unified workspace for exploring
-infrastructure readiness, workload assessments, topology, evidence and
-policy results.
+Explore GPU workload readiness, infrastructure relationships, evidence,
+policy checks and cross-layer findings in a local engineering workspace.
 
-![FabricWise Readiness Overview](console/screenshots/overview-desktop.png)
+![FabricWise readiness overview](console/screenshots/overview-desktop.png)
 
 Open the [portable preview](console/FabricWise_Console_Preview.html) locally
-in a modern browser after downloading or cloning the repository.
-
-For the Python-backed console, see the
-[local installation guide](console/README.md).
-
-The portable preview is interactive, while the local service supports
-importing and re-evaluating assessment requests. All six included
-assessments use synthetic infrastructure data.
+after cloning or downloading the repository, or follow the
+[local console installation guide](console/README.md) to import and evaluate
+embedded JSON requests through the Python-backed console. The six bundled
+portable assessments and the additional fabric scenarios are synthetic.
 
 ## Why FabricWise?
 
 GPU inventory, network configuration and diagnostic evidence often exist
-across different systems.
+across separate systems. A healthy server inventory alone cannot establish
+whether a distributed workload has sufficient GPU memory, suitable link
+speeds, redundant paths or relevant operational evidence.
 
-A healthy server inventory alone cannot establish whether a distributed
-workload has sufficient GPU memory, suitable negotiated link speeds,
-redundant network paths or current operational evidence.
+FabricWise identifies which requirements are satisfied, contradicted or
+unverified, and which infrastructure dependencies require investigation.
+It is designed to complement tools such as NetBox, NVIDIA DCGM, NCCL,
+NVIDIA Cluster Readiness Engine, Slurm, Kubernetes and Prometheus. These
+are potential evidence sources, not implemented integrations with their APIs.
 
-FabricWise helps infrastructure engineers understand:
+## Infrastructure topology
 
-- Whether the available infrastructure evidence supports a workload.
-- Which requirements are satisfied, violated or remain unverified.
-- Where infrastructure dependencies introduce operational risk.
-- Which findings require further investigation.
+Model GPU, NIC, switch and fabric relationships, physical connectivity,
+resource affinity, bounded path redundancy and hypothetical failure impact.
 
-FabricWise is designed to complement existing infrastructure and diagnostic
-ecosystems, including NetBox, NVIDIA DCGM, NCCL, NVIDIA Cluster Readiness
-Engine, Slurm, Kubernetes and Prometheus.
+![Fabric topology inspection](console/screenshots/topology-desktop.png)
 
-These represent potential evidence sources rather than implemented live
-integrations. FabricWise does not replace these platforms.
+Modeled connectivity is not proof of operational routing or packet delivery.
+See [graph engine documentation](docs/GRAPH_ENGINE.md).
 
-## Capabilities
+## GPU and workload validation
 
-- **Infrastructure modeling:** Versioned YAML/JSON models for infrastructure,
-  evidence and workload requirements.
-- **GPU readiness:** Workload-specific GPU capacity and memory validation.
-- **Fabric topology:** Typed resource and physical topology graphs with
-  modeled connectivity and path redundancy.
-- **Network policies:** Negotiated link speed, connectivity, redundancy,
-  QoS and evidence requirements.
-- **Evidence resolution:** Provenance, freshness, comparable units and
-  conflicting or missing evidence.
-- **Risk analysis:** Cross-layer findings, hypothetical failure impact
-  and prioritized investigation recommendations.
-- **Assessment reporting:** Offline CLI with terminal, versioned JSON
-  and Markdown output.
+Evaluate proposed resource allocations against compute, GPU capacity and memory,
+negotiated link speed, fabric requirements, QoS and current evidence.
 
-### Workload policies
+![Workload assessment workspace](console/screenshots/assessments-desktop.png)
 
-Workload-specific policies define the infrastructure requirements evaluated
-by the assessment engine.
+Workload-specific requirements and classifications define the checks applied
+by the engine. A proposed allocation is not a resource reservation.
 
-![FabricWise Workload Policies](console/screenshots/policies-desktop.png)
+## RoCEv2 and InfiniBand
+
+Protocol-specific checks use current, scoped observed configuration and
+state evidence rather than assuming that declared settings are operational.
+
+| RoCEv2 | Native InfiniBand |
+|---|---|
+| DSCP-to-priority mapping | Active port state |
+| PFC state by configured priority | Active MTU |
+| ECN state by configured DSCP | Subnet-manager state |
+| Observed interface MTU | Declared native fabric/protocol scope |
+
+Both transports also use the existing GPU, evidence, negotiated-speed,
+connectivity and redundancy checks where requested by the workload.
+Assess the two transport types separately.
+
+### RoCEv2 configuration assessment
+
+![Synthetic RoCEv2 assessment showing a PFC mismatch](console/screenshots/roce-v2-validation.png)
+
+The synthetic example exposes inconsistent PFC configuration for the workload's selected priority.
+
+### Native InfiniBand assessment
+
+![Synthetic InfiniBand port and fabric checks](console/screenshots/infiniband-validation.png)
+
+The synthetic example passes the transport-specific checks but remains indeterminate overall when other required evidence is missing.
+
+### DCQCN and congestion diagnostics
+
+Specify workload-selected limits for sampled rates of ECN-marked RoCE
+packets, CNP sent/handled/ignored, and interface RX drops. Evaluate observed
+DCQCN enablement state separately from congestion counters.
+
+The checks target selected host NIC ports and preserve missing, stale,
+conflicting or mis-scoped evidence as UNKNOWN. Counter activity does not
+prove DCQCN algorithm behavior, load, end-to-end congestion absence or
+fabric-wide packet delivery. Automatic tuning is not implemented.
+
+![Synthetic RoCEv2 congestion assessment with ignored CNP finding](console/screenshots/congestion-diagnostics.png)
+
+The synthetic congestion example demonstrates a failed workload-specific ignored-CNP rate limit.
+
+See [transport validation](docs/FABRIC_TRANSPORT_VALIDATION.md) and
+[local telemetry and congestion diagnostics](docs/LOCAL_TELEMETRY.md).
+
+## Local hardware telemetry
+
+Collect explicit, local hardware evidence independently of assessment:
+
+- **Linux interfaces:** MTU, carrier-qualified link speed and RX/TX drop rates.
+- **Linux RDMA ports:** Supported RoCE ECN/CNP rates; native InfiniBand port
+  state, active MTU when exposed, and discard/error rates.
+- **NVIDIA GPUs:** Framebuffer total and free memory via nvidia-smi.
+
+The collector takes an explicit inventory resource mapping and source ID.
+It emits a separate timestamped evidence document without modifying devices
+or connecting to remote hardware. Unsupported or unreadable values are
+omitted, not treated as zero. DCQCN configuration must be supplied as
+separate observed evidence from a supported management source.
+
+![Evidence resolution workspace with synthetic observations](console/screenshots/evidence-desktop.png)
+
+This is one-shot local collection, not continuous or remote monitoring.
+No physical GPU/RDMA hardware validation has been established.
+
+## Workload policies
+
+Define the compute, fabric, transport, congestion, evidence and classification
+requirements applicable to a workload.
+
+![Workload policy inspection](console/screenshots/policies-desktop.png)
+
+See the [policy engine](docs/POLICY_ENGINE.md) and
+[policy reference](docs/POLICY_REFERENCE.md).
 
 ## Architecture
 
-FabricWise separates infrastructure modeling, evidence resolution,
-topology analysis, policy evaluation and reporting.
-
 ```mermaid
 flowchart LR
-    A[Snapshot and candidate] --> C[Assessment engine]
-    B[Workload policy and evidence] --> C
+    T[Optional local collector] --> E[Imported evidence]
+    A[Snapshot and allocation] --> C[Assessment engine]
+    B[Workload policy] --> C
+    E --> C
     C --> D[Evidence resolution]
-    C --> E[Topology graph]
+    C --> G[Topology graph]
     D --> F[Policy checks]
-    E --> F
-    F --> G[Readiness and risks]
-    G --> H[Terminal / JSON / Markdown]
+    G --> F
+    F --> H[Readiness and risks]
+    H --> I[CLI / JSON / Markdown / Console]
 ```
-
-Readiness is scoped to the selected workload and proposed allocation.
 
 | Readiness | Meaning |
 |---|---|
-| READY | Mandatory requirements are supported by available evidence. |
+| READY | Mandatory requirements are supported by evidence. |
 | NOT_READY | At least one mandatory requirement is contradicted. |
-| INDETERMINATE | Required evidence remains insufficient without a mandatory failure. |
+| INDETERMINATE | Required evidence is insufficient without a mandatory failure. |
 
-Advisory warnings are not automatically blocking. A modeled path is not
-proof of packet delivery, and missing evidence never becomes PASS.
-
-See the [architecture documentation](docs/ARCHITECTURE.md) for details.
+Advisory warnings are not automatically blocking. Missing evidence never
+becomes PASS.
 
 ## Installation and quick start
 
-Python 3.12 or later is required. Dependencies must be installed or cached
-before offline operation. The assessment engine itself does not require
-network access or physical GPU hardware.
-
-Clone the repository:
+Python 3.12+ is required. Dependencies must be installed or cached before
+offline assessment. Physical GPU or network hardware is not required for
+the synthetic examples.
 
 ```bash
 git clone https://github.com/Koushikroy99/FabricWise.git
@@ -147,38 +198,35 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\fabricwise.exe examples run ready_workload
 ```
 
-### Assess an infrastructure request
-
-With the FabricWise CLI available on PATH:
-
-```bash
-fabricwise assess --request examples/assessments/degraded_network_link.yaml
-```
-
-Validate a request schema:
+With the FabricWise CLI on PATH, validate and assess a request:
 
 ```bash
 fabricwise validate --type request examples/assessments/ready_workload.yaml
+fabricwise assess --request examples/assessments/degraded_network_link.yaml
 ```
 
-Explore available commands:
+### Collect local observations
+
+On Linux, map the actual interface to an existing inventory port ID:
 
 ```bash
-fabricwise --help
+fabricwise collect --resource-id nic-0-0-p-0 --source-id host-01-net --interface eth0 --sample-seconds 5 --output ethernet-evidence.json
 ```
 
-See the [installation guide](docs/INSTALLATION.md) and
-[quickstart](docs/QUICKSTART.md) for additional instructions.
+For a supported RDMA device, specify its actual local name and port:
 
-## Synthetic demonstration
+```bash
+fabricwise collect --resource-id nic-0-0-p-0 --source-id host-01-rdma --rdma-device mlx5_0 --rdma-port 1 --sample-seconds 5 --output rdma-evidence.json
+```
 
-FabricWise includes six reproducible scenarios covering compute,
-networking and infrastructure evidence conditions.
+These are example identifiers; replace them with verified local mappings.
+Use the [telemetry guide](docs/LOCAL_TELEMETRY.md) for GPU collection,
+evidence integration and limitations.
 
-These scenarios exercise the actual assessment engine using modeled
-infrastructure data, not physical GPU or networking measurements.
+## Reproducible synthetic assessments
 
-![FabricWise Workload Assessments](console/screenshots/assessments-desktop.png)
+The six packaged examples exercise the real engine with modeled inputs,
+not physical measurements.
 
 | Example | Readiness | Exit |
 |---|---|---:|
@@ -191,113 +239,90 @@ infrastructure data, not physical GPU or networking measurements.
 
 The ready example is scoped to its compute requirements.
 
-View a scenario description:
+Additional repository scenarios:
+
+| Request | Result |
+|---|---|
+| `roce_v2_pfc_mismatch` | NOT_READY — scoped PFC mismatch |
+| `infiniband_active_ports` | INDETERMINATE — transport checks pass, operational evidence remains incomplete |
+| `roce_v2_congestion` | NOT_READY — ignored CNP rate exceeds selected threshold |
 
 ```bash
-fabricwise examples show degraded_network_link
+fabricwise assess --request examples/assessments/roce_v2_pfc_mismatch.yaml
+fabricwise assess --request examples/assessments/infiniband_active_ports.yaml
+fabricwise assess --request examples/assessments/roce_v2_congestion.yaml
 ```
 
-Run a scenario:
+These three requests can also be imported into the Python-backed console
+after conversion to embedded JSON. They are not included in the six
+portable demo scenarios.
 
-```bash
-fabricwise examples run degraded_network_link
-```
+### Compare assessment snapshots
 
-Exit codes 3, 4 and 5 indicate invalid input, I/O failure and internal
-error respectively.
+![Synthetic assessment comparison](console/screenshots/snapshot-comparison.png)
+
+The comparison view makes changes in readiness and findings easier to inspect.
 
 ## Assessment reporting
 
-FabricWise produces structured assessment results with policy findings,
-evidence references, readiness decisions and investigation recommendations.
+Generate structured JSON or Markdown reports with policy findings,
+supporting evidence, readiness decisions and recommendations.
 
-![FabricWise Assessment Report](console/screenshots/report-desktop.png)
-
-Generate a JSON assessment:
+![Assessment report](console/screenshots/report-desktop.png)
 
 ```bash
 fabricwise examples run ready_workload --format json --output assessment.json
-```
-
-Convert the assessment into a Markdown report:
-
-```bash
 fabricwise report --input assessment.json --format markdown --output assessment.md
 ```
 
 Use fresh output filenames or explicitly request overwrite.
+See [report formats](docs/REPORT_FORMATS.md).
 
-See [report formats](docs/REPORT_FORMATS.md) for supported outputs.
+## Console workspace tools
 
-## Infrastructure topology
+### Filter findings
 
-FabricWise models infrastructure relationships across compute resources,
-accelerators, network interfaces and fabric devices.
+Build focused queries across assessment results using multiple conditions.
 
-The topology engine distinguishes physical connectivity, ownership,
-accelerator connections and resource affinity.
+![Filter builder](console/screenshots/filter-builder.png)
 
-![FabricWise Infrastructure Topology](console/screenshots/topology-desktop.png)
+### Configure result tables
 
-Topology analysis supports modeled connectivity, path redundancy and
-hypothetical failure impact within explicit forwarding assumptions
-and bounded search limits.
+Choose the columns and display settings relevant to an investigation.
 
-A modeled network path does not establish real packet delivery or
-operational routing correctness.
+![Display options](console/screenshots/display-options.png)
 
-See the [graph engine documentation](docs/GRAPH_ENGINE.md).
+<details>
+<summary>Light theme and responsive layout</summary>
 
-## Evidence resolution
+The console supports an alternative light theme.
 
-Infrastructure readiness depends on the quality and relevance of the
-available evidence.
+![Light theme](console/screenshots/overview-light.png)
 
-FabricWise distinguishes configured speed, negotiated speed and measured
-throughput as separate facts.
+The responsive layout supports smaller displays.
 
-![FabricWise Evidence Analysis](console/screenshots/evidence-desktop.png)
-
-The evidence resolver:
-
-- Preserves evidence provenance and evaluation timestamps.
-- Evaluates freshness and comparable measurement units.
-- Retains stale, conflicting and missing evidence.
-- Avoids implicit vendor ranking.
-- Keeps unsupported requirements distinct from verified failures.
-
-Workload matching represents a proposed allocation only. FabricWise
-does not reserve resources, schedule workloads or modify production
-infrastructure.
-
-See [evidence resolution](docs/EVIDENCE_RESOLUTION.md) for more details.
+<img src="console/screenshots/overview-mobile.png" alt="Responsive mobile overview" width="390">
+</details>
 
 ## Limitations
 
-FabricWise is currently in alpha and is designed for offline,
-evidence-based infrastructure assessment.
+FabricWise is alpha software. Local collection is opt-in and separate
+from assessment. It does not provide:
 
-The current implementation does not provide:
+- Continuous/remote telemetry, a hosted multi-tenant monitoring platform,
+  or physical GPU/network hardware certification.
+- End-to-end packet delivery proof, live routing validation, switch queue
+  telemetry, PFC pause-storm detection or automatic DCQCN tuning.
+- Workload scheduling, resource reservation or production remediation.
 
-- Live infrastructure collectors or continuous telemetry.
-- Hardware certification or physical GPU diagnostics.
-- Production network routing validation or packet delivery proof.
-- Workload scheduling or automatic resource reservation.
-- Automatic remediation or production configuration changes.
+Evidence provenance and freshness are not guarantees of source accuracy.
+Reports are not authenticated operational proof. Review sensitive
+infrastructure metadata before sharing. Use trusted, operator-controlled
+local environments.
 
-Assessment reports are not authenticated operational proof.
-Infrastructure metadata may be sensitive and should be reviewed
-before sharing.
-
-The engine is intended for trusted, operator-controlled local
-environments rather than hostile multi-tenant execution.
-
-Hosted CI has passed on Ubuntu and macOS for the initial commit.
-Windows package verification remains pending confirmation.
-Physical hardware validation has not been established.
-
-The engineering console is local and read-only with respect to
-infrastructure. It is not a hosted multi-tenant service.
+Linux core and console software checks have been exercised; the latest
+combined independent GitHub CI and physical GPU/RDMA hardware verification
+remain pending.
 
 ## Documentation
 
@@ -307,75 +332,51 @@ infrastructure. It is not a hosted multi-tenant service.
 | Architecture | [System architecture](docs/ARCHITECTURE.md) · [Data model](docs/DATA_MODEL.md) |
 | Assessment | [Assessment engine](docs/ASSESSMENT_ENGINE.md) · [Policy engine](docs/POLICY_ENGINE.md) |
 | Infrastructure | [Graph engine](docs/GRAPH_ENGINE.md) · [Evidence resolution](docs/EVIDENCE_RESOLUTION.md) |
+| GPU network fabrics | [RoCEv2 and InfiniBand](docs/FABRIC_TRANSPORT_VALIDATION.md) |
+| Telemetry | [Local hardware telemetry and congestion](docs/LOCAL_TELEMETRY.md) |
 | CLI and reports | [CLI reference](docs/CLI_REFERENCE.md) · [Report formats](docs/REPORT_FORMATS.md) |
 | Engineering console | [Console documentation](console/README.md) |
 | Development | [Developer guide](docs/DEVELOPER_GUIDE.md) · [Testing](docs/TESTING.md) |
 | Compatibility | [Compatibility](docs/COMPATIBILITY.md) · [Versioning](docs/VERSIONING_POLICY.md) |
 | Security | [Security review](docs/SECURITY_AUDIT.md) |
 
-Browse the complete [documentation index](docs/INDEX.md).
+Explore the complete [documentation index](docs/INDEX.md).
 
 ## Roadmap
 
-FabricWise aims to expand its infrastructure assessment capabilities
-through community-driven development.
-
-Areas of future development include:
-
-- Expanded evidence adapters and GPU infrastructure models.
-- Broader policy coverage for RoCE and InfiniBand fabrics.
-- Improved topology inspection and failure-domain analysis.
-- Additional reproducible infrastructure assessment scenarios.
-- Integration with existing inventory and diagnostic tools.
-- Continued cross-platform and engineering console improvements.
-
-These areas represent development opportunities rather than
-implemented capabilities or committed delivery dates.
+- Validate local collection against additional physical GPU and RDMA platforms.
+- Expand vendor-specific operational evidence adapters, congestion sampling,
+  per-priority PFC counters and InfiniBand partition verification.
+- Extend topology and rail/failure-domain analysis.
+- Explore opt-in continuous collection and integration with existing
+  infrastructure inventory and diagnostic systems.
 
 ## Contributing
 
-Contributions from infrastructure engineers, network engineers,
-HPC practitioners, developers and researchers are welcome.
-
-Areas for contribution include infrastructure models, GPU and fabric
-policies, evidence adapters, topology analysis, test cases,
-documentation and engineering console improvements.
-
-To contribute:
+Infrastructure engineers, network engineers, HPC practitioners, developers
+and researchers are welcome to contribute.
 
 1. Open an issue to discuss substantial changes.
-2. Fork the repository.
-3. Create a focused feature or fix branch.
-4. Implement and test your changes.
-5. Open a pull request against the `main` branch.
+2. Fork the repository and create a focused branch.
+3. Implement and test the proposed change.
+4. Open a pull request against the main branch.
 
-Contributions are reviewed by the maintainer before merging.
+The maintainer reviews contributions before merging. See
+[CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-See the [contribution guidelines](CONTRIBUTING.md) and
-[code of conduct](CODE_OF_CONDUCT.md).
+## Security and license
 
-## Security
+See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
+Do not share credentials, customer or employer infrastructure data,
+or production configurations in public issues or examples.
 
-For responsible vulnerability reporting, refer to
-[SECURITY.md](SECURITY.md).
-
-Do not include sensitive infrastructure configurations, credentials,
-customer information or production data in public issues,
-pull requests or example datasets.
-
-## License
-
-FabricWise is licensed under the [Apache License 2.0](LICENSE).
-
-Applicable third-party notices are available in [NOTICE](NOTICE)
-and [THIRD_PARTY_NOTICES.md](console/THIRD_PARTY_NOTICES.md).
+FabricWise is licensed under [Apache License 2.0](LICENSE).
+Third-party notices are in [NOTICE](NOTICE) and
+[THIRD_PARTY_NOTICES.md](console/THIRD_PARTY_NOTICES.md).
 
 ---
 
 <div align="center">
-
-**FabricWise**
-
-Infrastructure Intelligence for AI, GPU & HPC Environments
-
+  <strong>FabricWise</strong><br>
+  Infrastructure Intelligence for AI, GPU & HPC Environments
 </div>

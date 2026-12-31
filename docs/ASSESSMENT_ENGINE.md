@@ -14,7 +14,7 @@ print(result.model_dump_json(indent=2))
 
 The six YAML requests embed their synthetic snapshot, policy, original
 evidence, candidate, explicit timestamp and risk policy. JSON of identical shape
-also works. No live external data is collected.
+also works. The assessment engine itself collects no live external data; an optional local collector exports separate evidence.
 
 ## CandidateAllocation
 

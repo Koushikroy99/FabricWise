@@ -14,3 +14,9 @@ PASS supports only the specific assessed requirement. FAIL means applicable evid
 
 ## Non-goals
 Hardware health certification, live GPU/RDMA diagnostics, job scheduling, network configuration writes, automatic remediation and a hosted multi-tenant service. Existing data sources and diagnostic tools may be integrated in future; live integrations are not currently implemented.
+
+## Optional local telemetry
+
+The `collect` CLI can export explicitly mapped local network/RDMA and GPU
+memory observations. It is separate from assessment; it does not connect to
+remote devices, run load tests, schedule workloads, or modify hardware.

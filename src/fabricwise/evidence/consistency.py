@@ -26,6 +26,22 @@ _SPECS = (
     SemanticSpec("gpu_memory_capacity", "bytes", ("gpus",)),
     SemanticSpec("gpu_memory_utilization", "bytes", ("gpus",)),
     SemanticSpec("measured_latency", "seconds", ("network_ports", "network_links")),
+    SemanticSpec("roce_dscp_priority", "priority", ("network_ports",)),
+    SemanticSpec("roce_pfc_state", "feature_state", ("network_ports",)),
+    SemanticSpec("roce_ecn_state", "feature_state", ("network_ports",)),
+    SemanticSpec("roce_mtu", "bytes", ("network_ports",)),
+    SemanticSpec("ib_port_state", "ib_state", ("network_ports",)),
+    SemanticSpec("ib_active_mtu", "bytes", ("network_ports",)),
+    SemanticSpec("ib_subnet_manager_state", "feature_state", ("fabrics",)),
+    SemanticSpec("dcqcn_state", "feature_state", ("network_ports",)),
+    SemanticSpec("roce_ecn_marked_rate", "events/sec", ("network_ports",)),
+    SemanticSpec("roce_cnp_ignored_rate", "events/sec", ("network_ports",)),
+    SemanticSpec("roce_cnp_sent_rate", "events/sec", ("network_ports",)),
+    SemanticSpec("roce_cnp_handled_rate", "events/sec", ("network_ports",)),
+    SemanticSpec("interface_rx_drop_rate", "events/sec", ("network_ports",)),
+    SemanticSpec("interface_tx_drop_rate", "events/sec", ("network_ports",)),
+    SemanticSpec("ib_xmit_discard_rate", "events/sec", ("network_ports",)),
+    SemanticSpec("ib_rcv_error_rate", "events/sec", ("network_ports",)),
 )
 _REGISTRY = {spec.attribute: spec for spec in _SPECS}
 _ALIASES = {
@@ -37,6 +53,7 @@ _ALIASES = {
 }
 _UNITS: dict[str, tuple[str, int | Decimal]] = {
     "bits/sec": ("bits/sec", 1),
+    "events/sec": ("events/sec", 1),
     "Kbps": ("bits/sec", 1000),
     "Mbps": ("bits/sec", 1000**2),
     "Gbps": ("bits/sec", 1000**3),
@@ -98,7 +115,29 @@ def claim_key(record: Evidence) -> ClaimKey:
     )
 
 
-def normalize_value(record: Evidence, canonical_unit: str) -> Decimal | Literal["UP", "DOWN", "AVAILABLE", "UNAVAILABLE"]:
+EvidenceValue = Decimal | Literal[
+    "UP", "DOWN", "AVAILABLE", "UNAVAILABLE", "ENABLED", "DISABLED",
+    "ACTIVE", "INIT", "ARMED",
+]
+
+
+def normalize_value(record: Evidence, canonical_unit: str) -> EvidenceValue:
+    if canonical_unit == "priority":
+        if record.unit != "priority" or type(record.value) is not int or not 0 <= record.value <= 7:
+            raise ValueError("Priority must be an integer in 0..7 with unit priority")
+        return Decimal(record.value)
+    if canonical_unit == "feature_state":
+        if record.unit not in (None, "feature_state") or record.value not in ("ENABLED", "DISABLED"):
+            raise ValueError("Feature state requires ENABLED or DISABLED")
+        return record.value
+    if canonical_unit == "ib_state":
+        if record.unit not in (None, "ib_state") or record.value not in ("ACTIVE", "DOWN", "INIT", "ARMED"):
+            raise ValueError("InfiniBand port state requires ACTIVE, DOWN, INIT or ARMED")
+        return record.value
+    if record.attribute in ("roce_mtu", "ib_active_mtu"):
+        if record.unit != "bytes" or type(record.value) is not int or record.value <= 0:
+            raise ValueError("MTU requires a positive integer in bytes")
+        return Decimal(record.value)
     if canonical_unit == "availability":
         if record.unit not in (None, "availability") or record.value not in ("AVAILABLE", "UNAVAILABLE"):
             raise ValueError("GPU allocatability requires AVAILABLE or UNAVAILABLE and no unit (or availability)")

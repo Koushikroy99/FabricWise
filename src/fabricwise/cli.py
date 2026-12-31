@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from . import __version__
 from .commands import actions
+from .telemetry.collect import collect_command
 
 
 class ArgumentError(ValueError):
@@ -55,6 +56,18 @@ def build_parser():
     p.add_argument("name", nargs="?")
     output_options(p)
     p.set_defaults(handler=actions.examples_command)
+    p = sub.add_parser("collect", help="Collect explicitly mapped local read-only hardware evidence")
+    p.add_argument("--resource-id", required=True, help="Existing snapshot resource ID")
+    p.add_argument("--source-id", required=True, help="Operator-defined observation source")
+    devices = p.add_mutually_exclusive_group(required=True)
+    devices.add_argument("--interface", help="Linux network interface mapped to a RoCE host port")
+    devices.add_argument("--rdma-device", help="Linux RDMA device")
+    devices.add_argument("--gpu-uuid", help="NVIDIA GPU UUID (requires nvidia-smi)")
+    p.add_argument("--rdma-port", type=int, default=1)
+    p.add_argument("--sample-seconds", type=int, default=5, help="Counter sample interval, 1-60 seconds")
+    p.add_argument("--output", type=Path)
+    p.add_argument("--overwrite", action="store_true")
+    p.set_defaults(handler=collect_command)
     return parser
 
 

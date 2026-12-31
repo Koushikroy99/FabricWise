@@ -64,3 +64,18 @@ def test_size_and_origin_limits():
 
 def test_unknown_example():
     assert CLIENT.get("/api/v1/examples/unknown").status_code == 404
+
+
+@pytest.mark.parametrize("name,expected,key,status", [
+    ("roce_v2_pfc_mismatch", "NOT_READY", "network.roce_v2.roce_pfc_state", "FAIL"),
+    ("infiniband_active_ports", "INDETERMINATE", "network.infiniband.ib_port_state", "PASS"),
+    ("roce_v2_congestion", "NOT_READY", "network.congestion.roce_cnp_ignored_rate", "FAIL"),
+])
+def test_transport_import(name, expected, key, status):
+    data = read_document(ROOT / f"examples/assessments/{name}.yaml")
+    response = CLIENT.post("/api/v1/assess", json=data)
+    assert response.status_code == 200
+    assessment = response.json()["report"]["assessment"]
+    assert assessment["overall_readiness"] == expected
+    assert any(f["requirement_id"] == key and f["status"] == status
+               for f in assessment["policy_findings"])
