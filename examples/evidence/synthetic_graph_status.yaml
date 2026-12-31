@@ -1,0 +1,21 @@
+# Synthetic observations for the graph examples, not real telemetry.
+schema_version: "0.2"
+synthetic: true
+evidence:
+  - id: synthetic-down
+    resource_id: access-0-0
+    attribute: link_operational_status
+    value: DOWN
+    evidence_type: observed
+    source_id: synthetic-telemetry
+    observed_at: "2026-12-31T00:00:00Z"
+    collected_at: "2026-12-31T00:00:00Z"
+  - id: synthetic-speed
+    resource_id: nic-0-0-p-0
+    attribute: negotiated_link_speed
+    value: 200
+    unit: Gbps
+    evidence_type: observed
+    source_id: synthetic-telemetry
+    observed_at: "2026-12-31T00:00:00Z"
+    collected_at: "2026-12-31T00:00:00Z"

@@ -1,0 +1,40 @@
+# SYNTHETIC workload policy; illustrative requirements only.
+# Use policy_ready_cluster.yaml with no evidence at 2026-12-31T00:00:00Z. Operational connectivity UNKNOWN (advisory); other findings PASS.
+schema_version: '0.2'
+workload:
+  id: hpc-mpi-synthetic
+  name: hpc-mpi-synthetic
+  type: hpc_mpi
+  compute:
+    required_gpu_count: 0
+  network:
+    min_independent_paths: 2
+    path_diversity: link
+    allowed_fabrics:
+    - ethernet
+  scope:
+    node_ids:
+    - node-0
+    - node-1
+    port_ids:
+    - nic-0-0-p-0
+    - nic-1-0-p-0
+    link_ids:
+    - access-0-0
+    - access-1-0
+    adapter_ids:
+    - nic-0-0
+    - nic-1-0
+    fabric_ids:
+    - fabric
+    endpoints:
+    - source: node-0
+      destination: node-1
+    assume_switch_forwarding: true
+  evidence_requirements: {}
+  classifications:
+    compute.installed: MANDATORY
+    network.modeled_connectivity: MANDATORY
+    network.operational_connectivity: ADVISORY
+    network.fabric: MANDATORY
+    network.redundancy: MANDATORY

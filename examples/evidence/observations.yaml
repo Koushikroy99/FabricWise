@@ -1,0 +1,10 @@
+evidence:
+  - id: evd-001
+    resource_id: nic-port-01
+    attribute: negotiated_link_speed
+    value: 200000000000
+    unit: bits/sec
+    evidence_type: observed
+    source_id: lab-collector
+    observed_at: "2026-12-30T08:00:00Z"
+    collected_at: "2026-12-30T08:00:05Z"

@@ -1,0 +1,123 @@
+# SYNTHETIC model only; no measured hardware performance.
+schema_version: '0.2'
+snapshot:
+  id: synthetic-1-1
+  generated_at: '2026-12-31T00:00:00Z'
+clusters:
+- id: cluster
+  name: Synthetic only
+fabrics:
+- id: fabric
+  technology: ethernet
+  rdma_protocol: roce_v2
+nodes:
+- id: node-0
+  hostname: node-0
+  cluster_id: cluster
+gpus:
+- id: gpu-0-0
+  node_id: node-0
+  vendor: Synthetic
+  model: Modeled
+- id: gpu-0-1
+  node_id: node-0
+  vendor: Synthetic
+  model: Modeled
+network_adapters:
+- id: nic-0-0
+  node_id: node-0
+  vendor: Synthetic
+  model: Modeled
+network_ports:
+- id: leaf-0-0-p-up-0
+  owner_id: leaf-0-0
+  owner_type: switch
+  port_number: up-0
+  fabric_id: fabric
+- id: spine-0-p-0
+  owner_id: spine-0
+  owner_type: switch
+  port_number: '0'
+  fabric_id: fabric
+- id: leaf-0-1-p-up-0
+  owner_id: leaf-0-1
+  owner_type: switch
+  port_number: up-0
+  fabric_id: fabric
+- id: spine-0-p-1
+  owner_id: spine-0
+  owner_type: switch
+  port_number: '1'
+  fabric_id: fabric
+- id: nic-0-0-p-0
+  owner_id: nic-0-0
+  owner_type: network_adapter
+  port_number: '0'
+  fabric_id: fabric
+- id: leaf-0-0-p-host-0-0
+  owner_id: leaf-0-0
+  owner_type: switch
+  port_number: host-0-0
+  fabric_id: fabric
+switches:
+- id: spine-0
+  role: spine
+  fabric_id: fabric
+- id: leaf-0-0
+  role: leaf
+  fabric_id: fabric
+- id: leaf-0-1
+  role: leaf
+  fabric_id: fabric
+network_links:
+- id: uplink-0-0
+  endpoint_a: leaf-0-0-p-up-0
+  endpoint_b: spine-0-p-0
+  media: ethernet
+  fabric_id: fabric
+- id: uplink-0-1
+  endpoint_a: leaf-0-1-p-up-0
+  endpoint_b: spine-0-p-1
+  media: ethernet
+  fabric_id: fabric
+- id: access-0-0
+  endpoint_a: nic-0-0-p-0
+  endpoint_b: leaf-0-0-p-host-0-0
+  media: ethernet
+  fabric_id: fabric
+topology_connections:
+- id: nvlink-0
+  source_id: gpu-0-0
+  target_id: gpu-0-1
+  connection_type: nvlink
+- id: pcie-0-0
+  source_id: gpu-0-0
+  target_id: nic-0-0
+  connection_type: pcie
+failure_domains:
+- id: domain-spine-0
+  kind: switch
+  member_ids:
+  - spine-0
+- id: domain-leaf-0-0
+  kind: switch
+  member_ids:
+  - leaf-0-0
+- id: domain-leaf-0-1
+  kind: switch
+  member_ids:
+  - leaf-0-1
+failure_domain_coverage:
+- nic-0-0
+- spine-0
+- leaf-0-0
+- leaf-0-1
+- leaf-0-0-p-up-0
+- spine-0-p-0
+- leaf-0-1-p-up-0
+- spine-0-p-1
+- nic-0-0-p-0
+- leaf-0-0-p-host-0-0
+- uplink-0-0
+- uplink-0-1
+- access-0-0

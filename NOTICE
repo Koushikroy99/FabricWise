@@ -1,0 +1,7 @@
+FabricWise
+Copyright 2026 Koushik Roy
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+The Python runtime dependencies are installed separately; see docs/DEPENDENCY_AUDIT.md.
+The console bundles third-party runtime software. See console/THIRD_PARTY_NOTICES.md
+and console/third-party-licenses/ for license notices.

@@ -1,0 +1,3 @@
+# Optional local web adapter; core package dependencies installed separately.
+fastapi==0.141.1
+uvicorn==0.52.1

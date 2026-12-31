@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fabricwise-core"
+version = "0.2.0a1"
+description = "Infrastructure readiness and validation for AI infrastructure, GPU clusters, and HPC environments"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{name = "Koushik Roy"}]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["pydantic>=2,<3", "PyYAML>=6,<7", "networkx>=3.4,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.13,<2", "coverage>=7.6,<8", "build>=1.2,<2", "types-PyYAML>=6,<7", "types-networkx>=3.4,<4"]
+
+[project.scripts]
+fabricwise = "fabricwise.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "TRY004", "UP017", "RUF022"]
+
+[tool.setuptools.package-data]
+"fabricwise.example_data" = ["*.yaml"]
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[tool.coverage.run]
+branch = true
+source = ["fabricwise"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
+
+[tool.setuptools.data-files]
+"share/fabricwise/docs" = ["docs/*.md"]
+"share/fabricwise" = ["README.md", "PROJECT_SCOPE.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CHANGELOG.md"]

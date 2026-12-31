@@ -1,0 +1,19 @@
+name: Bug report
+description: Report a reproducible FabricWise defect (non-security only)
+body:
+  - type: markdown
+    attributes:
+      value: Do not include secrets, customer data or security vulnerabilities.
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Provide synthetic inputs, version, platform and commands.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

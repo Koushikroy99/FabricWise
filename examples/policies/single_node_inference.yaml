@@ -1,0 +1,28 @@
+# SYNTHETIC workload policy; illustrative requirements only.
+# Use policy_ready_cluster.yaml and synthetic_policy_observations.yaml at 2026-12-31T00:00:00Z. All six findings PASS.
+schema_version: '0.2'
+workload:
+  id: inference-synthetic
+  name: inference-synthetic
+  type: inference
+  compute:
+    required_gpu_count: 2
+    min_gpu_memory_bytes: 34359738368
+  network: {}
+  scope:
+    node_ids:
+    - node-0
+  evidence_requirements:
+    gpu_allocatable:
+      required_type: observed
+      max_age_seconds: 900
+    gpu_memory_available:
+      required_type: observed
+      max_age_seconds: 900
+  classifications:
+    compute.installed: MANDATORY
+    compute.allocatable: MANDATORY
+    compute.memory_capacity: MANDATORY
+    compute.memory_available: ADVISORY
+    evidence.freshness: MANDATORY
+    evidence.conflicts: MANDATORY

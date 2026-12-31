@@ -1,0 +1,13 @@
+# Synthetic modeled data only; not a hardware measurement.
+schema_version: '0.2'
+synthetic: true
+evidence:
+- id: synthetic-observed-1
+  resource_id: nic-port-01
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-collector
+  observed_at: '2026-12-30T07:00:00Z'
+  collected_at: '2026-12-30T07:00:05Z'

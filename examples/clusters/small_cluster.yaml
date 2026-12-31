@@ -1,0 +1,55 @@
+schema_version: "0.2"
+snapshot:
+  id: snapshot-001
+  generated_at: "2026-12-30T08:00:00Z"
+clusters:
+  - id: cluster-001
+    name: sample-ai-cluster
+racks:
+  - id: rack-01
+    name: rack-01
+    cluster_id: cluster-001
+nodes:
+  - id: node-001
+    hostname: gpu-node-01
+    cluster_id: cluster-001
+    rack_id: rack-01
+gpus:
+  - id: gpu-001
+    node_id: node-001
+    vendor: NVIDIA
+    model: H100
+    memory_bytes: 85899345920
+network_adapters:
+  - id: nic-001
+    node_id: node-001
+    vendor: NVIDIA
+    model: ConnectX
+    rdma_capable: null
+network_ports:
+  - id: nic-port-01
+    owner_id: nic-001
+    owner_type: network_adapter
+    port_number: "1"
+  - id: leaf-port-12
+    owner_id: leaf-01
+    owner_type: switch
+    port_number: "12"
+switches:
+  - id: leaf-01
+    role: leaf
+    fabric_id: fabric-001
+network_links:
+  - id: link-001
+    endpoint_a: nic-port-01
+    endpoint_b: leaf-port-12
+    media: ethernet
+fabrics:
+  - id: fabric-001
+    technology: ethernet
+    rdma_protocol: roce_v2
+topology_connections:
+  - id: gpu-nic-affinity-001
+    source_id: gpu-001
+    target_id: nic-001
+    connection_type: pcie

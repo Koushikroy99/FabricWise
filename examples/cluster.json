@@ -1,0 +1,1 @@
+{"apiVersion":"fabricwise/v1alpha1","synthetic":true,"nodes":[{"id":"gpu-node-01","gpu_count":8},{"id":"gpu-node-02","gpu_count":4},{"id":"gpu-node-03"}]}

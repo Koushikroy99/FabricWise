@@ -1,0 +1,65 @@
+# SYNTHETIC workload policy; illustrative requirements only.
+# Use policy_ready_cluster.yaml and synthetic_policy_observations.yaml at 2026-12-31T00:00:00Z. GPU count FAIL; free memory WARNING; operational connectivity UNKNOWN; other active findings PASS.
+schema_version: '0.2'
+workload:
+  id: workload-001
+  name: workload-001
+  type: distributed_training
+  compute:
+    required_gpu_count: 16
+    min_gpu_memory_bytes: 85899345920
+  network:
+    rdma_required: true
+    allowed_fabrics:
+    - ethernet
+    required_rdma_protocols:
+    - roce_v2
+    min_link_speed_bps: 200000000000
+    min_independent_paths: 2
+    path_diversity: switch
+  scope:
+    node_ids:
+    - node-0
+    - node-1
+    port_ids:
+    - nic-0-0-p-0
+    - nic-1-0-p-0
+    link_ids:
+    - access-0-0
+    - access-1-0
+    adapter_ids:
+    - nic-0-0
+    - nic-1-0
+    fabric_ids:
+    - fabric
+    endpoints:
+    - source: node-0
+      destination: node-1
+    assume_switch_forwarding: true
+  evidence_requirements:
+    network_link_speed:
+      required_type: observed
+      max_age_seconds: 900
+    gpu_allocatable:
+      required_type: observed
+      max_age_seconds: 900
+    gpu_memory_available:
+      required_type: observed
+      max_age_seconds: 900
+    link_operational_status:
+      required_type: observed
+      max_age_seconds: 900
+  classifications:
+    compute.installed: MANDATORY
+    compute.allocatable: MANDATORY
+    compute.memory_capacity: MANDATORY
+    compute.memory_available: ADVISORY
+    evidence.freshness: MANDATORY
+    evidence.conflicts: MANDATORY
+    network.speed: MANDATORY
+    network.modeled_connectivity: MANDATORY
+    network.operational_connectivity: MANDATORY
+    network.fabric: MANDATORY
+    network.rdma_protocol: MANDATORY
+    network.rdma_capability: MANDATORY
+    network.redundancy: MANDATORY

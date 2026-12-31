@@ -1,0 +1,279 @@
+# SYNTHETIC model only; no measured hardware performance.
+schema_version: '0.2'
+snapshot:
+  id: synthetic-2-2
+  generated_at: '2026-12-31T00:00:00Z'
+clusters:
+- id: cluster
+  name: Synthetic only
+fabrics:
+- id: fabric
+  technology: ethernet
+  rdma_protocol: roce_v2
+nodes:
+- id: node-0
+  hostname: node-0
+  cluster_id: cluster
+- id: node-1
+  hostname: node-1
+  cluster_id: cluster
+gpus:
+- id: gpu-0-0
+  node_id: node-0
+  vendor: Synthetic
+  model: Modeled
+- id: gpu-0-1
+  node_id: node-0
+  vendor: Synthetic
+  model: Modeled
+- id: gpu-1-0
+  node_id: node-1
+  vendor: Synthetic
+  model: Modeled
+- id: gpu-1-1
+  node_id: node-1
+  vendor: Synthetic
+  model: Modeled
+network_adapters:
+- id: nic-0-0
+  node_id: node-0
+  vendor: Synthetic
+  model: Modeled
+- id: nic-0-1
+  node_id: node-0
+  vendor: Synthetic
+  model: Modeled
+- id: nic-1-0
+  node_id: node-1
+  vendor: Synthetic
+  model: Modeled
+- id: nic-1-1
+  node_id: node-1
+  vendor: Synthetic
+  model: Modeled
+network_ports:
+- id: leaf-0-0-p-up-0
+  owner_id: leaf-0-0
+  owner_type: switch
+  port_number: up-0
+  fabric_id: fabric
+- id: spine-0-p-0
+  owner_id: spine-0
+  owner_type: switch
+  port_number: '0'
+  fabric_id: fabric
+- id: leaf-0-1-p-up-0
+  owner_id: leaf-0-1
+  owner_type: switch
+  port_number: up-0
+  fabric_id: fabric
+- id: spine-0-p-1
+  owner_id: spine-0
+  owner_type: switch
+  port_number: '1'
+  fabric_id: fabric
+- id: leaf-1-0-p-up-1
+  owner_id: leaf-1-0
+  owner_type: switch
+  port_number: up-1
+  fabric_id: fabric
+- id: spine-1-p-0
+  owner_id: spine-1
+  owner_type: switch
+  port_number: '0'
+  fabric_id: fabric
+- id: leaf-1-1-p-up-1
+  owner_id: leaf-1-1
+  owner_type: switch
+  port_number: up-1
+  fabric_id: fabric
+- id: spine-1-p-1
+  owner_id: spine-1
+  owner_type: switch
+  port_number: '1'
+  fabric_id: fabric
+- id: nic-0-0-p-0
+  owner_id: nic-0-0
+  owner_type: network_adapter
+  port_number: '0'
+  fabric_id: fabric
+- id: leaf-0-0-p-host-0-0
+  owner_id: leaf-0-0
+  owner_type: switch
+  port_number: host-0-0
+  fabric_id: fabric
+- id: nic-0-1-p-0
+  owner_id: nic-0-1
+  owner_type: network_adapter
+  port_number: '0'
+  fabric_id: fabric
+- id: leaf-1-0-p-host-0-1
+  owner_id: leaf-1-0
+  owner_type: switch
+  port_number: host-0-1
+  fabric_id: fabric
+- id: nic-1-0-p-0
+  owner_id: nic-1-0
+  owner_type: network_adapter
+  port_number: '0'
+  fabric_id: fabric
+- id: leaf-0-1-p-host-1-0
+  owner_id: leaf-0-1
+  owner_type: switch
+  port_number: host-1-0
+  fabric_id: fabric
+- id: nic-1-1-p-0
+  owner_id: nic-1-1
+  owner_type: network_adapter
+  port_number: '0'
+  fabric_id: fabric
+- id: leaf-1-1-p-host-1-1
+  owner_id: leaf-1-1
+  owner_type: switch
+  port_number: host-1-1
+  fabric_id: fabric
+switches:
+- id: spine-0
+  role: spine
+  fabric_id: fabric
+- id: leaf-0-0
+  role: leaf
+  fabric_id: fabric
+- id: leaf-0-1
+  role: leaf
+  fabric_id: fabric
+- id: spine-1
+  role: spine
+  fabric_id: fabric
+- id: leaf-1-0
+  role: leaf
+  fabric_id: fabric
+- id: leaf-1-1
+  role: leaf
+  fabric_id: fabric
+network_links:
+- id: uplink-0-0
+  endpoint_a: leaf-0-0-p-up-0
+  endpoint_b: spine-0-p-0
+  media: ethernet
+  fabric_id: fabric
+- id: uplink-0-1
+  endpoint_a: leaf-0-1-p-up-0
+  endpoint_b: spine-0-p-1
+  media: ethernet
+  fabric_id: fabric
+- id: uplink-1-0
+  endpoint_a: leaf-1-0-p-up-1
+  endpoint_b: spine-1-p-0
+  media: ethernet
+  fabric_id: fabric
+- id: uplink-1-1
+  endpoint_a: leaf-1-1-p-up-1
+  endpoint_b: spine-1-p-1
+  media: ethernet
+  fabric_id: fabric
+- id: access-0-0
+  endpoint_a: nic-0-0-p-0
+  endpoint_b: leaf-0-0-p-host-0-0
+  media: ethernet
+  fabric_id: fabric
+- id: access-0-1
+  endpoint_a: nic-0-1-p-0
+  endpoint_b: leaf-1-0-p-host-0-1
+  media: ethernet
+  fabric_id: fabric
+- id: access-1-0
+  endpoint_a: nic-1-0-p-0
+  endpoint_b: leaf-0-1-p-host-1-0
+  media: ethernet
+  fabric_id: fabric
+- id: access-1-1
+  endpoint_a: nic-1-1-p-0
+  endpoint_b: leaf-1-1-p-host-1-1
+  media: ethernet
+  fabric_id: fabric
+topology_connections:
+- id: nvlink-0
+  source_id: gpu-0-0
+  target_id: gpu-0-1
+  connection_type: nvlink
+- id: pcie-0-0
+  source_id: gpu-0-0
+  target_id: nic-0-0
+  connection_type: pcie
+- id: pcie-0-1
+  source_id: gpu-0-1
+  target_id: nic-0-1
+  connection_type: pcie
+- id: nvlink-1
+  source_id: gpu-1-0
+  target_id: gpu-1-1
+  connection_type: nvlink
+- id: pcie-1-0
+  source_id: gpu-1-0
+  target_id: nic-1-0
+  connection_type: pcie
+- id: pcie-1-1
+  source_id: gpu-1-1
+  target_id: nic-1-1
+  connection_type: pcie
+failure_domains:
+- id: domain-spine-0
+  kind: switch
+  member_ids:
+  - spine-0
+- id: domain-leaf-0-0
+  kind: switch
+  member_ids:
+  - leaf-0-0
+- id: domain-leaf-0-1
+  kind: switch
+  member_ids:
+  - leaf-0-1
+- id: domain-spine-1
+  kind: switch
+  member_ids:
+  - spine-1
+- id: domain-leaf-1-0
+  kind: switch
+  member_ids:
+  - leaf-1-0
+- id: domain-leaf-1-1
+  kind: switch
+  member_ids:
+  - leaf-1-1
+failure_domain_coverage:
+- nic-0-0
+- nic-0-1
+- nic-1-0
+- nic-1-1
+- spine-0
+- leaf-0-0
+- leaf-0-1
+- spine-1
+- leaf-1-0
+- leaf-1-1
+- leaf-0-0-p-up-0
+- spine-0-p-0
+- leaf-0-1-p-up-0
+- spine-0-p-1
+- leaf-1-0-p-up-1
+- spine-1-p-0
+- leaf-1-1-p-up-1
+- spine-1-p-1
+- nic-0-0-p-0
+- leaf-0-0-p-host-0-0
+- nic-0-1-p-0
+- leaf-1-0-p-host-0-1
+- nic-1-0-p-0
+- leaf-0-1-p-host-1-0
+- nic-1-1-p-0
+- leaf-1-1-p-host-1-1
+- uplink-0-0
+- uplink-0-1
+- uplink-1-0
+- uplink-1-1
+- access-0-0
+- access-0-1
+- access-1-0
+- access-1-1

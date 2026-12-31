@@ -1,0 +1,16 @@
+name: Feature request
+description: Propose an improvement to FabricWise
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+      description: Describe the infrastructure or contributor need using synthetic or non-confidential examples.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+    validations:
+      required: true

@@ -1,0 +1,42 @@
+# Synthetic modeled data only; not a hardware measurement.
+schema_version: '0.2'
+synthetic: true
+evidence:
+- id: synthetic-observed-1
+  resource_id: nic-port-01
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-collector
+  observed_at: '2026-12-30T08:00:00Z'
+  collected_at: '2026-12-30T08:00:05Z'
+- id: synthetic-observed-2
+  resource_id: nic-port-01
+  attribute: negotiated_link_speed
+  value: 200000
+  unit: Mbps
+  evidence_type: observed
+  source_id: synthetic-other
+  observed_at: '2026-12-30T08:00:00Z'
+  collected_at: '2026-12-30T08:00:05Z'
+- id: synthetic-declared
+  resource_id: nic-port-01
+  attribute: configured_link_speed
+  value: 400
+  unit: Gbps
+  evidence_type: declared
+  source_id: synthetic-collector
+  observed_at: '2026-12-30T08:00:00Z'
+  collected_at: '2026-12-30T08:00:05Z'
+- id: synthetic-test
+  resource_id: nic-port-01
+  attribute: measured_throughput
+  value: 190
+  unit: Gbps
+  evidence_type: tested
+  source_id: synthetic-collector
+  observed_at: '2026-12-30T08:00:00Z'
+  collected_at: '2026-12-30T08:00:05Z'
+  measurement_method: rdma-test
+  measurement_scope: synthetic-port-a/b
