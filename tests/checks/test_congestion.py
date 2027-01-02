@@ -77,3 +77,41 @@ def test_congestion_example():
     findings = {f.requirement_id: f for f in report.assessment.policy_findings}
     assert findings["network.congestion.dcqcn_state"].status.value == "PASS"
     assert findings["network.congestion.roce_cnp_ignored_rate"].status.value == "FAIL"
+
+
+@pytest.mark.parametrize(("case", "expected"), [
+    ("exact", "PASS"), ("over", "FAIL"), ("missing", "UNKNOWN"),
+    ("stale", "UNKNOWN"), ("wrong_method", "UNKNOWN"), ("conflict", "UNKNOWN"),
+    ("negative", "UNKNOWN"), ("fraction", "UNKNOWN"), ("declared", "UNKNOWN"),
+    ("wrong_scope", "UNKNOWN"),
+])
+def test_queue_occupancy(policy_data, make_policy_evidence, run_policy, case, expected):
+    policy_data["workload"]["network"].update(roce_v2=ROCE, congestion={
+        "require_dcqcn": False, "max_queue_occupancy_bytes": 128, "max_age_seconds": 60,
+    })
+    records = roce_records(make_policy_evidence)
+    value = {"over": 129, "negative": -1, "fraction": 1.5}.get(case, 128)
+    entry = make_policy_evidence("host_max_queue_occupancy_bytes", value, unit="bytes",
+                                 id="queue", delta=61 if case == "stale" else 0,
+                                 kind="declared" if case == "declared" else "observed")
+    entry.measurement_method = "counter_delta_rate" if case == "wrong_method" else "queue_snapshot_max"
+    entry.measurement_scope = "switch-port" if case == "wrong_scope" else "host-port"
+    if case != "missing":
+        records.append(entry)
+    if case == "conflict":
+        records.append(entry.model_copy(update={"id": "conflict", "value": 1}))
+    f, _ = run_policy(records)
+    assert f["network.congestion.host_max_queue_occupancy_bytes"].status.value == expected
+
+
+def test_queue_example():
+    from fabricwise.assessment.engine import load_assessment_request
+    from fabricwise.commands.actions import execute_request
+
+    report = execute_request(load_assessment_request("examples/assessments/roce_v2_queue_congestion.yaml"))
+    assert report.synthetic
+    assert report.assessment.overall_readiness.value == "NOT_READY"
+    findings = {f.requirement_id: f for f in report.assessment.policy_findings}
+    assert findings["network.congestion.roce_ecn_marked_rate"].status.value == "FAIL"
+    assert findings["network.congestion.host_max_queue_occupancy_bytes"].status.value == "FAIL"
+    assert findings["network.congestion.roce_cnp_ignored_rate"].status.value == "PASS"

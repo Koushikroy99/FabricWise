@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
-from fabricwise.checks import congestion
+from fabricwise.checks import affinity, congestion, qualification
 from fabricwise.checks.transport import evidence_requirements
 from fabricwise.evidence import (
     ClaimRequest,
@@ -96,7 +96,9 @@ def build_context(snapshot: InfrastructureSnapshot, policy: WorkloadPolicy, reco
             raise ValueError(f"Duplicate semantic evidence requirement: {canonical}")
         requirements[canonical] = req
     for attribute, required in {**evidence_requirements(policy.workload.network),
-                                **congestion.evidence_requirements(policy.workload.network)}.items():
+                                **congestion.evidence_requirements(policy.workload.network),
+                                **affinity.evidence_requirements(policy.workload.network),
+                                **qualification.evidence_requirements(policy.workload)}.items():
         if attribute in requirements:
             explicit = requirements[attribute]
             if (explicit.required_type != required.required_type
@@ -105,7 +107,7 @@ def build_context(snapshot: InfrastructureSnapshot, policy: WorkloadPolicy, reco
                     or explicit.max_age_seconds > required.max_age_seconds
                     or explicit.measurement_scope != required.measurement_scope
                     or (required.measurement_method is not None and explicit.measurement_method != required.measurement_method)):
-                raise ValueError(f"Evidence requirement for {attribute} weakens or changes transport policy")
+                raise ValueError(f"Evidence requirement for {attribute} weakens or changes dedicated policy")
         else:
             requirements[attribute] = required
     requests = []

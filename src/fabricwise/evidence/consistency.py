@@ -17,11 +17,21 @@ class SemanticSpec:
 
 
 _SPECS = (
+    SemanticSpec("gpu_temperature_c", "C", ("gpus",)),
+    SemanticSpec("gpu_uncorrectable_ecc_total", "count", ("gpus",)),
+    SemanticSpec("gpu_xid_events", "count", ("gpus",)),
+    SemanticSpec("gpu_pcie_link_width", "lanes", ("gpus",)),
+    SemanticSpec("nic_pcie_link_width", "lanes", ("network_adapters",)),
+    SemanticSpec("gpu_pcie_link_speed", "GT/s", ("gpus",)),
+    SemanticSpec("nic_pcie_link_speed", "GT/s", ("network_adapters",)),
+    SemanticSpec("rdma_test_bandwidth", "bits/sec", ("nodes",)),
+    SemanticSpec("nccl_allreduce_bus_bandwidth", "bits/sec", ("nodes",)),
     SemanticSpec("link_operational_status", "state", ("network_links",)),
     SemanticSpec("configured_link_speed", "bits/sec", ("network_ports",)),
     SemanticSpec("negotiated_link_speed", "bits/sec", ("network_ports",)),
     SemanticSpec("measured_throughput", "bits/sec", ("network_ports", "network_links")),
     SemanticSpec("gpu_allocatable", "availability", ("gpus",)),
+    SemanticSpec("device_numa_node", "numa_node", ("gpus", "network_adapters")),
     SemanticSpec("gpu_memory_available", "bytes", ("gpus",)),
     SemanticSpec("gpu_memory_capacity", "bytes", ("gpus",)),
     SemanticSpec("gpu_memory_utilization", "bytes", ("gpus",)),
@@ -34,6 +44,7 @@ _SPECS = (
     SemanticSpec("ib_active_mtu", "bytes", ("network_ports",)),
     SemanticSpec("ib_subnet_manager_state", "feature_state", ("fabrics",)),
     SemanticSpec("dcqcn_state", "feature_state", ("network_ports",)),
+    SemanticSpec("host_max_queue_occupancy_bytes", "bytes", ("network_ports",)),
     SemanticSpec("roce_ecn_marked_rate", "events/sec", ("network_ports",)),
     SemanticSpec("roce_cnp_ignored_rate", "events/sec", ("network_ports",)),
     SemanticSpec("roce_cnp_sent_rate", "events/sec", ("network_ports",)),
@@ -53,6 +64,11 @@ _ALIASES = {
 }
 _UNITS: dict[str, tuple[str, int | Decimal]] = {
     "bits/sec": ("bits/sec", 1),
+    "GB/s": ("bits/sec", 8*1000**3),
+    "C": ("C", 1),
+    "count": ("count", 1),
+    "lanes": ("lanes", 1),
+    "GT/s": ("GT/s", 1),
     "events/sec": ("events/sec", 1),
     "Kbps": ("bits/sec", 1000),
     "Mbps": ("bits/sec", 1000**2),
@@ -122,6 +138,10 @@ EvidenceValue = Decimal | Literal[
 
 
 def normalize_value(record: Evidence, canonical_unit: str) -> EvidenceValue:
+    if canonical_unit == "numa_node":
+        if record.unit != "numa_node" or type(record.value) is not int or not 0 <= record.value <= 2**31 - 1:
+            raise ValueError("NUMA node requires a nonnegative integer with unit numa_node")
+        return Decimal(record.value)
     if canonical_unit == "priority":
         if record.unit != "priority" or type(record.value) is not int or not 0 <= record.value <= 7:
             raise ValueError("Priority must be an integer in 0..7 with unit priority")
@@ -146,7 +166,12 @@ def normalize_value(record: Evidence, canonical_unit: str) -> EvidenceValue:
         if record.unit not in (None, "state") or record.value not in ("UP", "DOWN"):
             raise ValueError("Operational link state requires UP or DOWN and no unit (or state)")
         return record.value
-    return normalize_unit(record.value, record.unit, canonical_unit)
+    result = normalize_unit(record.value, record.unit, canonical_unit)
+    if canonical_attribute(record.attribute) == "host_max_queue_occupancy_bytes" and result != result.to_integral_value():
+        raise ValueError("Queue occupancy must resolve to whole bytes")
+    if canonical_unit in ("count", "lanes") and result != result.to_integral_value():
+        raise ValueError("Count or lanes requires an integer")
+    return result
 
 
 def group_evidence(records: list[Evidence]) -> dict[ClaimKey, tuple[Evidence, ...]]:

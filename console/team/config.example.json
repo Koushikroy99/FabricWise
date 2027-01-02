@@ -1,0 +1,108 @@
+{
+  "projects": {
+    "gpu-pilot": {
+      "connectors": [
+        {
+          "name": "netbox-inventory",
+          "type": "netbox",
+          "url": "https://netbox.example.invalid",
+          "secret_env": "FW_NETBOX_READ_TOKEN",
+          "scheme": "Bearer",
+          "mappings": [
+            {
+              "resource_id": "replace-with-switch-resource-id",
+              "kind": "devices",
+              "id": 1
+            },
+            {
+              "resource_id": "replace-with-port-resource-id",
+              "kind": "interfaces",
+              "id": 2
+            }
+          ],
+          "allowed_ips": [
+            "192.0.2.10"
+          ]
+        },
+        {
+          "name": "dcgm-prometheus",
+          "type": "prometheus",
+          "url": "https://prometheus.example.invalid",
+          "secret_env": "FW_PROMETHEUS_READ_TOKEN",
+          "mappings": [
+            {
+              "resource_id": "replace-with-gpu-resource-id",
+              "attribute": "gpu_temperature_c",
+              "metric": "DCGM_FI_DEV_GPU_TEMP",
+              "labels": {
+                "UUID": "replace-with-exact-gpu-uuid",
+                "instance": "replace-with-exact-instance"
+              }
+            }
+          ],
+          "allowed_ips": [
+            "192.0.2.11"
+          ]
+        },
+        {
+          "name": "zabbix-history",
+          "type": "zabbix",
+          "url": "https://zabbix.example.invalid",
+          "allowed_ips": [
+            "192.0.2.12"
+          ],
+          "secret_env": "FW_ZABBIX_READ_TOKEN",
+          "mappings": [
+            {
+              "resource_id": "replace-with-gpu-resource-id",
+              "attribute": "gpu_temperature_c",
+              "item_id": "123",
+              "history": 0,
+              "unit": "C"
+            }
+          ]
+        },
+        {
+          "name": "redfish-system",
+          "type": "redfish",
+          "url": "https://bmc.example.invalid",
+          "allowed_ips": [
+            "192.0.2.13"
+          ],
+          "secret_env": "FW_REDFISH_SESSION_TOKEN",
+          "scheme": "RedfishSession",
+          "mappings": [
+            {
+              "resource_id": "replace-with-node-resource-id",
+              "system_id": "System-1"
+            }
+          ]
+        },
+        {
+          "name": "approved-evidence-gateway",
+          "type": "packet_https",
+          "url": "https://evidence.example.invalid",
+          "allowed_ips": [
+            "192.0.2.14"
+          ],
+          "secret_env": "FW_EVIDENCE_READ_TOKEN",
+          "mappings": [
+            {
+              "resource_id": "replace-with-resource-id",
+              "source_id": "approved-monitoring-source"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "users": {
+    "operator": {
+      "token_sha256": "REPLACE_WITH_GENERATED_SHA256",
+      "projects": {
+        "gpu-pilot": "admin"
+      },
+      "expires_at": "2027-02-01T00:00:00+00:00"
+    }
+  }
+}

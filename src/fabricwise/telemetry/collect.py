@@ -126,6 +126,20 @@ def collect_network(resource: str, source: str, *, interface: str | None = None,
     return records + sampled, sorted(unavailable + missing)
 
 
+def collect_pci_numa(resource: str, source: str, pci_device: str, *,
+                     sysfs: Path = Path("/sys")) -> tuple[list[Evidence], list[str]]:
+    """Read a single operator-mapped GPU/NIC's host-local NUMA identifier."""
+    if not re.fullmatch(r"[0-9A-Fa-f]{4}:[0-9A-Fa-f]{2}:[01][0-9A-Fa-f]\.[0-7]", pci_device):
+        raise ValueError("Use a complete PCI domain:bus:device.function address")
+    value = _number(_read(sysfs / "bus" / "pci" / "devices" / pci_device.lower() / "numa_node"))
+    if value is None:
+        # Includes Linux -1 (unknown), missing attributes and inaccessible devices.
+        return [], ["device_numa_node"]
+    observation = _evidence(resource, source, "device_numa_node", value, "numa_node",
+                            method="linux_pci_sysfs", scope="host-device")
+    return [observation], []
+
+
 def collect_gpu(resource: str, source: str, gpu_uuid: str) -> tuple[list[Evidence], list[str]]:
     if not re.fullmatch(r"GPU-[A-Fa-f0-9-]{8,64}", gpu_uuid):
         raise ValueError("Use an explicit GPU UUID")
@@ -157,8 +171,15 @@ def collect_command(args):
 
     if not args.resource_id.strip() or not args.source_id.strip():
         raise ValueError("Resource/source mapping must be explicit")
+    if (getattr(args, "gpu_health", False) and args.gpu_uuid is None) or (getattr(args, "pci_kind", None) and args.pci_device is None):
+        raise ValueError("Collector option does not match the selected device")
     if args.gpu_uuid is not None:
-        records, missing = collect_gpu(args.resource_id, args.source_id, args.gpu_uuid)
+        records, missing = (collect_gpu_health if getattr(args, "gpu_health", False) else collect_gpu)(args.resource_id, args.source_id, args.gpu_uuid)
+    elif args.pci_device is not None:
+        if not sys.platform.startswith("linux"):
+            raise ValueError("PCI NUMA collection requires Linux")
+        records, missing = (collect_pci_link(args.resource_id, args.source_id, args.pci_device, str(getattr(args, "pci_kind", "")))
+                            if getattr(args, "pci_kind", None) else collect_pci_numa(args.resource_id, args.source_id, args.pci_device))
     else:
         if not sys.platform.startswith("linux"):
             raise ValueError("Local network telemetry requires Linux")
@@ -173,3 +194,66 @@ def collect_command(args):
                           "evidence": [r.model_dump(mode="json") for r in records]}, indent=2) + "\n"
     emit(args, content)
     return 0
+
+
+def collect_pci_link(resource: str, source: str, pci_device: str, kind: str, *,
+                     sysfs: Path = Path("/sys")) -> tuple[list[Evidence], list[str]]:
+    """Read one mapped device's current negotiated PCIe link, not rated capability."""
+    if kind not in ("gpu", "nic"):
+        raise ValueError("Select GPU or NIC")
+    records, unavailable = collect_pci_numa(resource, source, pci_device, sysfs=sysfs)
+    base = sysfs / "bus" / "pci" / "devices" / pci_device.lower()
+    width = _number(_read(base / "current_link_width"))
+    speed_text = _read(base / "current_link_speed") or ""
+    speed = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?) GT/s(?: PCIe)?", speed_text)
+    for attribute, value, unit in (
+        (f"{kind}_pcie_link_width", width, "lanes"),
+        (f"{kind}_pcie_link_speed", float(speed.group(1)) if speed else None, "GT/s"),
+    ):
+        if value is None or value <= 0:
+            unavailable.append(attribute)
+        else:
+            records.append(_evidence(resource, source, attribute, value, unit,
+                                     method="linux_pci_sysfs", scope="host-device"))
+    return records, unavailable
+
+
+def collect_gpu_health(resource: str, source: str, gpu_uuid: str) -> tuple[list[Evidence], list[str]]:
+    """Current temperature and aggregate uncorrectable ECC count; unsupported is missing."""
+    if not re.fullmatch(r"GPU-[A-Fa-f0-9-]{8,64}", gpu_uuid):
+        raise ValueError("Use an explicit GPU UUID")
+    try:
+        proc = subprocess.run(
+            ["nvidia-smi", f"--id={gpu_uuid}", "--query-gpu=temperature.gpu,ecc.errors.uncorrected.aggregate.total",
+             "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=10, check=True)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise OSError("GPU query failed") from exc
+    rows = proc.stdout.strip().splitlines()
+    if len(rows) != 1 or len(rows[0]) > 256 or len(rows[0].split(",")) != 2:
+        raise ValueError("Unexpected GPU health response")
+    records, missing = [], []
+    for attr, raw, unit in zip(("gpu_temperature_c", "gpu_uncorrectable_ecc_total"),
+                               rows[0].split(","), ("C", "count"), strict=True):
+        value = _number(raw.strip())
+        if value is None:
+            missing.append(attr)
+        else:
+            records.append(_evidence(resource, source, attr, value, unit, method="nvidia_smi", scope="host-device"))
+    return records, missing
+
+
+def inspect_pci_hierarchy(resource: str, source: str, pci_device: str, *, sysfs: Path = Path("/sys")) -> dict:
+    """Read the resolved sysfs ancestry; do not infer GPU-to-NIC PCIe fabric edges."""
+    pattern = r"[0-9a-f]{4}:[0-9a-f]{2}:[01][0-9a-f]\.[0-7]"
+    if not re.fullmatch(pattern, pci_device.lower()) or not resource.strip() or not source.strip():
+        raise ValueError("Explicit resource, source and PCI address required")
+    path = sysfs / "bus" / "pci" / "devices" / pci_device.lower()
+    resolved = path.resolve(strict=True)
+    if not resolved.is_relative_to(sysfs.resolve()) or not resolved.is_dir():
+        raise ValueError("PCI path is outside local sysfs")
+    ancestors = [p for p in resolved.parts if re.fullmatch(pattern, p)]
+    if not ancestors or ancestors[-1] != pci_device.lower() or len(ancestors) > 16:
+        raise ValueError("Unsupported PCI ancestry")
+    return {"schema_version": "1.0", "resource_id": resource, "source_id": source,
+            "observed_at": datetime.now(UTC).isoformat(), "pci_device": pci_device.lower(),
+            "ancestor_bdfs": ancestors[:-1], "synthetic": False}

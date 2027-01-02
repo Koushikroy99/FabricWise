@@ -17,6 +17,7 @@ _ACTIONS = {
     "network.operational_connectivity": "Collect applicable end-to-end operational connectivity evidence; investigate observed DOWN links if present.",
     "network.modeled_connectivity": "Verify modeled endpoint selection, physical cabling and declared fabric membership.",
     "network.redundancy": "Investigate the required path diversity and supply explicit rack, power and fabric failure-domain information.",
+    "network.affinity.same_numa": "Verify observed GPU and NIC NUMA locality, explicit PCIe pairs and candidate allocation; collect current evidence before changing placement.",
     "cross.gpu_nic": "Document explicit GPU-to-NIC PCIe relationships; do not infer them from server ownership.",
     "cross.fabric_membership": "Verify selected NIC ports and their explicit fabric memberships.",
     "cross.endpoint_coverage": "Specify relevant candidate endpoint pairs and verify selected NIC path coverage.",

@@ -1,0 +1,909 @@
+# Fictional industry demonstration; no customer or measured hardware data.
+synthetic: true
+snapshot:
+  schema_version: '0.2'
+  snapshot:
+    id: demo-meridian_ai
+    generated_at: '2026-12-31T00:00:00Z'
+  clusters:
+  - id: cluster
+    name: Meridian AI Inference (fictional demo)
+    location: null
+  racks: []
+  nodes:
+  - id: node-0
+    hostname: node-0
+    cluster_id: cluster
+    rack_id: null
+    vendor: Cisco
+    architecture: null
+  - id: node-1
+    hostname: node-1
+    cluster_id: cluster
+    rack_id: null
+    vendor: Cisco
+    architecture: null
+  cpus: []
+  gpus:
+  - id: gpu-0-0
+    node_id: node-0
+    vendor: NVIDIA
+    model: Illustrative accelerator
+    architecture: null
+    memory_bytes: 85899345920
+    compute_capability: null
+  - id: gpu-1-0
+    node_id: node-1
+    vendor: NVIDIA
+    model: Illustrative accelerator
+    architecture: null
+    memory_bytes: 85899345920
+    compute_capability: null
+  software_installations: []
+  network_adapters:
+  - id: nic-0-0
+    node_id: node-0
+    vendor: NVIDIA
+    model: Illustrative RDMA adapter
+    pci_address: null
+    firmware_version: null
+    rdma_capable: true
+  - id: nic-1-0
+    node_id: node-1
+    vendor: NVIDIA
+    model: Illustrative RDMA adapter
+    pci_address: null
+    firmware_version: null
+    rdma_capable: true
+  network_ports:
+  - id: infer-leaf-a-p-up-0
+    owner_id: infer-leaf-a
+    owner_type: switch
+    port_number: up-0
+    port_kind: physical
+    fabric_id: fabric
+    supported_speeds_bps: []
+    mtu_bytes: null
+  - id: infer-spine-p-0
+    owner_id: infer-spine
+    owner_type: switch
+    port_number: '0'
+    port_kind: physical
+    fabric_id: fabric
+    supported_speeds_bps: []
+    mtu_bytes: null
+  - id: infer-leaf-b-p-up-0
+    owner_id: infer-leaf-b
+    owner_type: switch
+    port_number: up-0
+    port_kind: physical
+    fabric_id: fabric
+    supported_speeds_bps: []
+    mtu_bytes: null
+  - id: infer-spine-p-1
+    owner_id: infer-spine
+    owner_type: switch
+    port_number: '1'
+    port_kind: physical
+    fabric_id: fabric
+    supported_speeds_bps: []
+    mtu_bytes: null
+  - id: nic-0-0-p-0
+    owner_id: nic-0-0
+    owner_type: network_adapter
+    port_number: '0'
+    port_kind: physical
+    fabric_id: fabric
+    supported_speeds_bps: []
+    mtu_bytes: null
+  - id: infer-leaf-a-p-host-0-0
+    owner_id: infer-leaf-a
+    owner_type: switch
+    port_number: host-0-0
+    port_kind: physical
+    fabric_id: fabric
+    supported_speeds_bps: []
+    mtu_bytes: null
+  - id: nic-1-0-p-0
+    owner_id: nic-1-0
+    owner_type: network_adapter
+    port_number: '0'
+    port_kind: physical
+    fabric_id: fabric
+    supported_speeds_bps: []
+    mtu_bytes: null
+  - id: infer-leaf-b-p-host-1-0
+    owner_id: infer-leaf-b
+    owner_type: switch
+    port_number: host-1-0
+    port_kind: physical
+    fabric_id: fabric
+    supported_speeds_bps: []
+    mtu_bytes: null
+  switches:
+  - id: infer-spine
+    vendor: Cisco
+    model: Illustrative fabric switch
+    role: spine
+    fabric_id: fabric
+    failure_domain_ids: []
+  - id: infer-leaf-a
+    vendor: Cisco
+    model: Illustrative fabric switch
+    role: leaf
+    fabric_id: fabric
+    failure_domain_ids: []
+  - id: infer-leaf-b
+    vendor: Cisco
+    model: Illustrative fabric switch
+    role: leaf
+    fabric_id: fabric
+    failure_domain_ids: []
+  network_links:
+  - id: uplink-0-0
+    endpoint_a: infer-leaf-a-p-up-0
+    endpoint_b: infer-spine-p-0
+    media: ethernet
+    fabric_id: fabric
+  - id: uplink-0-1
+    endpoint_a: infer-leaf-b-p-up-0
+    endpoint_b: infer-spine-p-1
+    media: ethernet
+    fabric_id: fabric
+  - id: access-0-0
+    endpoint_a: nic-0-0-p-0
+    endpoint_b: infer-leaf-a-p-host-0-0
+    media: ethernet
+    fabric_id: fabric
+  - id: access-1-0
+    endpoint_a: nic-1-0-p-0
+    endpoint_b: infer-leaf-b-p-host-1-0
+    media: ethernet
+    fabric_id: fabric
+  fabrics:
+  - id: fabric
+    name: Meridian AI Inference / RoCEv2
+    technology: ethernet
+    rdma_protocol: roce_v2
+    routing_scope: null
+    qos_profile_id: synthetic-qos
+  qos_profiles:
+  - id: synthetic-qos
+    name: Synthetic lossless policy
+    roce_mode: lossless
+    traffic_classes:
+    - id: synthetic-tc
+      dscp_values:
+      - 26
+      pfc_enabled: true
+      ecn_enabled: true
+  topology_connections:
+  - id: pcie-0-0
+    source_id: gpu-0-0
+    target_id: nic-0-0
+    connection_type: pcie
+  - id: pcie-1-0
+    source_id: gpu-1-0
+    target_id: nic-1-0
+    connection_type: pcie
+  failure_domains:
+  - id: domain-infer-spine
+    kind: switch
+    member_ids:
+    - infer-spine
+  - id: domain-infer-leaf-a
+    kind: switch
+    member_ids:
+    - infer-leaf-a
+  - id: domain-infer-leaf-b
+    kind: switch
+    member_ids:
+    - infer-leaf-b
+  failure_domain_coverage:
+  - nic-0-0
+  - nic-1-0
+  - infer-spine
+  - infer-leaf-a
+  - infer-leaf-b
+  - infer-leaf-a-p-up-0
+  - infer-spine-p-0
+  - infer-leaf-b-p-up-0
+  - infer-spine-p-1
+  - nic-0-0-p-0
+  - infer-leaf-a-p-host-0-0
+  - nic-1-0-p-0
+  - infer-leaf-b-p-host-1-0
+  - uplink-0-0
+  - uplink-0-1
+  - access-0-0
+  - access-1-0
+policy:
+  schema_version: '0.2'
+  workload:
+    id: roce_v2_pfc_mismatch
+    name: roce_v2_pfc_mismatch
+    type: distributed_training
+    compute:
+      required_gpu_count: 2
+      min_gpu_memory_bytes: 68719476736
+    network:
+      rdma_required: true
+      allowed_fabrics:
+      - ethernet
+      required_rdma_protocols:
+      - roce_v2
+      min_link_speed_bps: 200000000000
+      min_independent_paths: 2
+      path_diversity: switch
+      affinity:
+        require_same_numa: true
+        max_age_seconds: 300
+        measurement_method: linux_pci_sysfs
+      qos:
+        roce_mode: lossless
+        traffic_classes:
+        - dscp_values:
+          - 26
+          pfc_enabled: true
+          ecn_enabled: true
+      roce_v2:
+        dscp: 26
+        priority: 3
+        pfc_enabled: true
+        ecn_enabled: true
+        min_mtu_bytes: 9000
+        max_age_seconds: 900
+    evidence_requirements:
+      negotiated_link_speed:
+        required_type: observed
+        max_age_seconds: 900
+        allowed_source_ids: null
+        measurement_method: null
+        measurement_scope: null
+      gpu_allocatable:
+        required_type: observed
+        max_age_seconds: 900
+        allowed_source_ids: null
+        measurement_method: null
+        measurement_scope: null
+      gpu_memory_available:
+        required_type: observed
+        max_age_seconds: 900
+        allowed_source_ids: null
+        measurement_method: null
+        measurement_scope: null
+      link_operational_status:
+        required_type: observed
+        max_age_seconds: 900
+        allowed_source_ids: null
+        measurement_method: null
+        measurement_scope: null
+    scope:
+      node_ids:
+      - node-0
+      - node-1
+      gpu_ids: null
+      port_ids:
+      - nic-0-0-p-0
+      - nic-1-0-p-0
+      link_ids:
+      - access-0-0
+      - access-1-0
+      adapter_ids:
+      - nic-0-0
+      - nic-1-0
+      fabric_ids:
+      - fabric
+      endpoints:
+      - source: node-0
+        destination: node-1
+      assume_switch_forwarding: true
+    classifications:
+      compute.installed: MANDATORY
+      compute.allocatable: MANDATORY
+      compute.memory_capacity: MANDATORY
+      compute.memory_available: ADVISORY
+      evidence.freshness: MANDATORY
+      evidence.conflicts: MANDATORY
+      network.speed: MANDATORY
+      network.modeled_connectivity: MANDATORY
+      network.operational_connectivity: MANDATORY
+      network.fabric: MANDATORY
+      network.rdma_protocol: MANDATORY
+      network.rdma_capability: MANDATORY
+      network.redundancy: MANDATORY
+      network.qos: MANDATORY
+evidence:
+- id: synthetic-000
+  resource_id: gpu-0-0
+  attribute: gpu_allocatable
+  value: AVAILABLE
+  unit: null
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-001
+  resource_id: gpu-0-0
+  attribute: gpu_memory_available
+  value: 64
+  unit: GiB
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-004
+  resource_id: gpu-1-0
+  attribute: gpu_allocatable
+  value: AVAILABLE
+  unit: null
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-005
+  resource_id: gpu-1-0
+  attribute: gpu_memory_available
+  value: 64
+  unit: GiB
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-008
+  resource_id: infer-leaf-a-p-up-0
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-009
+  resource_id: infer-spine-p-0
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-010
+  resource_id: infer-leaf-b-p-up-0
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-011
+  resource_id: infer-spine-p-1
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-016
+  resource_id: nic-0-0-p-0
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-017
+  resource_id: infer-leaf-a-p-host-0-0
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-020
+  resource_id: nic-1-0-p-0
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-021
+  resource_id: infer-leaf-b-p-host-1-0
+  attribute: negotiated_link_speed
+  value: 200
+  unit: Gbps
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-024
+  resource_id: uplink-0-0
+  attribute: link_operational_status
+  value: UP
+  unit: null
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-025
+  resource_id: uplink-0-1
+  attribute: link_operational_status
+  value: UP
+  unit: null
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-028
+  resource_id: access-0-0
+  attribute: link_operational_status
+  value: UP
+  unit: null
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-030
+  resource_id: access-1-0
+  attribute: link_operational_status
+  value: UP
+  unit: null
+  evidence_type: observed
+  source_id: synthetic-fixture
+  source_record_id: null
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  schema_version: '0.2'
+  measurement_method: null
+  measurement_scope: null
+- id: synthetic-roce_dscp_priority-leaf-0-0-p-up-0
+  resource_id: infer-leaf-a-p-up-0
+  attribute: roce_dscp_priority
+  value: 3
+  unit: priority
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_pfc_state-leaf-0-0-p-up-0
+  resource_id: infer-leaf-a-p-up-0
+  attribute: roce_pfc_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: priority:3
+- id: synthetic-roce_ecn_state-leaf-0-0-p-up-0
+  resource_id: infer-leaf-a-p-up-0
+  attribute: roce_ecn_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_mtu-leaf-0-0-p-up-0
+  resource_id: infer-leaf-a-p-up-0
+  attribute: roce_mtu
+  value: 9000
+  unit: bytes
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: null
+- id: synthetic-roce_dscp_priority-spine-0-p-0
+  resource_id: infer-spine-p-0
+  attribute: roce_dscp_priority
+  value: 3
+  unit: priority
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_pfc_state-spine-0-p-0
+  resource_id: infer-spine-p-0
+  attribute: roce_pfc_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: priority:3
+- id: synthetic-roce_ecn_state-spine-0-p-0
+  resource_id: infer-spine-p-0
+  attribute: roce_ecn_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_mtu-spine-0-p-0
+  resource_id: infer-spine-p-0
+  attribute: roce_mtu
+  value: 9000
+  unit: bytes
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: null
+- id: synthetic-roce_dscp_priority-leaf-0-1-p-up-0
+  resource_id: infer-leaf-b-p-up-0
+  attribute: roce_dscp_priority
+  value: 3
+  unit: priority
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_pfc_state-leaf-0-1-p-up-0
+  resource_id: infer-leaf-b-p-up-0
+  attribute: roce_pfc_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: priority:3
+- id: synthetic-roce_ecn_state-leaf-0-1-p-up-0
+  resource_id: infer-leaf-b-p-up-0
+  attribute: roce_ecn_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_mtu-leaf-0-1-p-up-0
+  resource_id: infer-leaf-b-p-up-0
+  attribute: roce_mtu
+  value: 9000
+  unit: bytes
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: null
+- id: synthetic-roce_dscp_priority-spine-0-p-1
+  resource_id: infer-spine-p-1
+  attribute: roce_dscp_priority
+  value: 3
+  unit: priority
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_pfc_state-spine-0-p-1
+  resource_id: infer-spine-p-1
+  attribute: roce_pfc_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: priority:3
+- id: synthetic-roce_ecn_state-spine-0-p-1
+  resource_id: infer-spine-p-1
+  attribute: roce_ecn_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_mtu-spine-0-p-1
+  resource_id: infer-spine-p-1
+  attribute: roce_mtu
+  value: 9000
+  unit: bytes
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: null
+- id: synthetic-roce_dscp_priority-nic-0-0-p-0
+  resource_id: nic-0-0-p-0
+  attribute: roce_dscp_priority
+  value: 3
+  unit: priority
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_pfc_state-nic-0-0-p-0
+  resource_id: nic-0-0-p-0
+  attribute: roce_pfc_state
+  value: DISABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: priority:3
+- id: synthetic-roce_ecn_state-nic-0-0-p-0
+  resource_id: nic-0-0-p-0
+  attribute: roce_ecn_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_mtu-nic-0-0-p-0
+  resource_id: nic-0-0-p-0
+  attribute: roce_mtu
+  value: 9000
+  unit: bytes
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: null
+- id: synthetic-roce_dscp_priority-leaf-0-0-p-host-0-0
+  resource_id: infer-leaf-a-p-host-0-0
+  attribute: roce_dscp_priority
+  value: 3
+  unit: priority
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_pfc_state-leaf-0-0-p-host-0-0
+  resource_id: infer-leaf-a-p-host-0-0
+  attribute: roce_pfc_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: priority:3
+- id: synthetic-roce_ecn_state-leaf-0-0-p-host-0-0
+  resource_id: infer-leaf-a-p-host-0-0
+  attribute: roce_ecn_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_mtu-leaf-0-0-p-host-0-0
+  resource_id: infer-leaf-a-p-host-0-0
+  attribute: roce_mtu
+  value: 9000
+  unit: bytes
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: null
+- id: synthetic-roce_dscp_priority-nic-1-0-p-0
+  resource_id: nic-1-0-p-0
+  attribute: roce_dscp_priority
+  value: 3
+  unit: priority
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_pfc_state-nic-1-0-p-0
+  resource_id: nic-1-0-p-0
+  attribute: roce_pfc_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: priority:3
+- id: synthetic-roce_ecn_state-nic-1-0-p-0
+  resource_id: nic-1-0-p-0
+  attribute: roce_ecn_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_mtu-nic-1-0-p-0
+  resource_id: nic-1-0-p-0
+  attribute: roce_mtu
+  value: 9000
+  unit: bytes
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: null
+- id: synthetic-roce_dscp_priority-leaf-0-1-p-host-1-0
+  resource_id: infer-leaf-b-p-host-1-0
+  attribute: roce_dscp_priority
+  value: 3
+  unit: priority
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_pfc_state-leaf-0-1-p-host-1-0
+  resource_id: infer-leaf-b-p-host-1-0
+  attribute: roce_pfc_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: priority:3
+- id: synthetic-roce_ecn_state-leaf-0-1-p-host-1-0
+  resource_id: infer-leaf-b-p-host-1-0
+  attribute: roce_ecn_state
+  value: ENABLED
+  unit: feature_state
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: dscp:26
+- id: synthetic-roce_mtu-leaf-0-1-p-host-1-0
+  resource_id: infer-leaf-b-p-host-1-0
+  attribute: roce_mtu
+  value: 9000
+  unit: bytes
+  evidence_type: observed
+  source_id: synthetic-transport-fixture
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_scope: null
+- id: synthetic-numa-gpu-0-0
+  resource_id: gpu-0-0
+  attribute: device_numa_node
+  value: 0
+  unit: numa_node
+  evidence_type: observed
+  source_id: synthetic-numa
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_method: linux_pci_sysfs
+  measurement_scope: host-device
+- id: synthetic-numa-gpu-1-0
+  resource_id: gpu-1-0
+  attribute: device_numa_node
+  value: 0
+  unit: numa_node
+  evidence_type: observed
+  source_id: synthetic-numa
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_method: linux_pci_sysfs
+  measurement_scope: host-device
+- id: synthetic-numa-nic-0-0
+  resource_id: nic-0-0
+  attribute: device_numa_node
+  value: 1
+  unit: numa_node
+  evidence_type: observed
+  source_id: synthetic-numa
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_method: linux_pci_sysfs
+  measurement_scope: host-device
+- id: synthetic-numa-nic-1-0
+  resource_id: nic-1-0
+  attribute: device_numa_node
+  value: 0
+  unit: numa_node
+  evidence_type: observed
+  source_id: synthetic-numa
+  observed_at: '2026-12-31T00:00:00Z'
+  collected_at: '2026-12-31T00:00:00Z'
+  measurement_method: linux_pci_sysfs
+  measurement_scope: host-device
+allocation:
+  id: meridian-inference-candidate
+  workload_id: roce_v2_pfc_mismatch
+  gpu_ids:
+  - gpu-0-0
+  - gpu-1-0
+  node_ids:
+  - node-0
+  - node-1
+  nic_ids:
+  - nic-0-0
+  - nic-1-0
+  fabric_ids:
+  - fabric
+  endpoints:
+  - source: node-0
+    destination: node-1
+as_of: '2026-12-31T00:00:00Z'
+risk_policy:
+  blocking_kinds: []
+  max_failure_probes: 12

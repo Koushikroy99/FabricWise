@@ -1,3 +1,6 @@
 # Optional local web adapter; core package dependencies installed separately.
 fastapi==0.141.1
 uvicorn==0.52.1
+
+# Optional team pilot encryption
+cryptography==50.0.0

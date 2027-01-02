@@ -1,6 +1,6 @@
 # FabricWise Workbench — Engineering Console
 
-Local engineering console for the FabricWise alpha. Not a hosted service.
+Local engineering console for FabricWise. Not a hosted service.
 The UI uses React, TypeScript, Vite and Lucide, with a small local FastAPI
 adapter. Existing Python assessment algorithms remain unchanged. Every
 displayed synthetic verdict, count, evidence record and relationship comes
@@ -9,10 +9,10 @@ from the engine or its validated snapshot graph.
 ## Open immediately (offline)
 
 Open `FabricWise_Console_Preview.html` directly in a modern browser. It is
-a single-file read-only preview with nine genuine engine-generated synthetic
+a single-file read-only preview with nineteen genuine engine-generated synthetic
 reports, graph projections, search/filter and report downloads. It does not
-run Python or support importing/rerunning inputs in this mode. The three
-additional fabric scenarios are selectable alongside the six CLI examples.
+run Python or support importing/rerunning assessments in this mode. Draft editing and export are available without evaluation. The complete
+CLI catalog, including transport and NUMA locality, is available offline.
 Opening source `console/index.html` directly redirects to the portable preview.
 The built console must be served by the local Python adapter for import and re-run.
 
@@ -28,7 +28,7 @@ python -m pip install -r console/requirements.txt
 npm --prefix console ci
 python console/tools/generate_data.py
 npm --prefix console run build
-python -m uvicorn server:app --app-dir console/tools --host 127.0.0.1 --port 8765
+python -m uvicorn server:app --app-dir console/tools --host 127.0.0.1 --port 8765 --no-proxy-headers --no-access-log
 ```
 
 Open http://127.0.0.1:8765 in a browser. On Windows PowerShell activate with
@@ -46,19 +46,17 @@ memory. Reports can include sensitive IDs, metadata and topology.
 
 ## Explorer controls
 
-The approved graphite wordmark is displayed on light backgrounds and reversed
+The FabricWise wordmark is displayed on light backgrounds and reversed
 to white on dark backgrounds. The two transparent PNG assets are in `brand/`.
 
-On the Overview, switch between Fabric, Allocation, Checks by family and
-Snapshot comparison. Comparison is across evaluation records, not live
+The Overview shows Fabric, NUMA, Accelerators and Checks together; focus any figure, or switch to Allocation or Snapshot comparison. Comparison is across evaluation records, not live
 telemetry. In assessments, findings, evidence claims and records, inventory
 and relationships, the table toolbar supports:
 
 - Multiple typed conditions combined with AND, plus search and status filters.
 - Sorting, grouping, visible columns and compact/comfortable rows.
 - Page sizes and local CSV export of the filtered, visible fields.
-- Explicitly named saved views held in browser Local Storage. Do not save
-  sensitive filter values on a shared machine. The quick-search and status
+- Explicitly named saved views held only in browser memory; cleared on reload. Old FabricWise saved-filter storage is removed from the current origin. The quick-search and status
   controls are independent of saved table conditions.
 
 ## Investigation workflow
@@ -98,3 +96,54 @@ to an existing Chromium executable), start the local server, and run
 system temp directory. Browser verification uses Linux Chromium at
 1536×950 and 390×844. Full WCAG 2.2 AA audit, native Windows/macOS browser testing, and
 public multi-user deployment remain unverified.
+
+### GPU locality
+
+The existing Assessments findings list and investigation panel render the
+optional engine-generated NUMA finding, status, evidence and limitations.
+Select a locality scenario and search findings for `network.affinity.same_numa`.
+Legacy policies have no additional finding. The original layout, styles,
+navigation, topology and controls are preserved.
+See [GPU locality](../docs/GPU_AFFINITY.md) for policy and collection details.
+
+
+## Project catalog and editor
+
+Select a fictional demo project or an existing assessment in the searchable catalog.
+Vendor labels describe modeled inventory, not vendor certification. The DEMO marker
+identifies synthetic evidence. The local operator can load, edit and evaluate a draft
+request, then export its JSON. Evaluation produces a separate in-memory revision;
+the original is never overwritten. Export important revisions before closing the browser.
+Use the loopback console only under an authorized OS account. Shared access, role-based
+authorization and durable project storage remain controlled-pilot requirements.
+
+See [production deployment requirements](../docs/PRODUCTION_RELEASE.md) for deployment boundaries.
+
+
+## Privacy and distinct architectures
+
+![Atlas project](screenshots/overview-desktop.png)
+
+![Orion HPC](screenshots/orion-hpc.png)
+
+![Meridian inference](screenshots/meridian-ai.png)
+
+The catalog marks the three industry demonstrations with their actual modeled
+architecture and cable count. The remaining diagnostic scenarios retain their
+original structures for repeatable regression testing. No customer data is supplied.
+
+Real imports are not persisted by FabricWise. Use **Clear session** to discard
+the current in-memory imports and revisions, or reload. This cannot erase
+already-downloaded files or guarantee memory erasure. The local adapter uses
+bounded in-memory parsing and rejects common secret patterns; it is not a DLP
+system. A shareable summary contains fixed aggregate readiness counts only,
+not source IDs, addresses, policies or raw evidence. Full reports require
+care when sharing. See [privacy model](../docs/PRIVACY.md).
+
+## Optional team integration workspace
+
+The optional team workspace runs on loopback port 8766. See [setup and role matrix](../docs/TEAM_INTEGRATIONS.md). The original console stays offline-first.
+
+## Authenticated integration workspace
+
+The optional team service is separate from the local assessment console. See [team setup](../docs/TEAM_INTEGRATIONS.md) for actual scoped authentication, connector configuration, import/review, and backup workflows. Open [the offline integration demo](demo/FabricWise_Integration_Preview.html) to explore the UI without credentials; demo sync is simulated.

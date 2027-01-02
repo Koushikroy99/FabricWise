@@ -1,6 +1,6 @@
 {
   "name": "fabricwise-console",
-  "version": "0.2.0-alpha.1",
+  "version": "0.9.0-beta.5",
   "description": "FabricWise local engineering console",
   "scripts": {
     "dev": "vite --host 127.0.0.1",

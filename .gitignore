@@ -29,3 +29,19 @@ Thumbs.db
 *.pyc
 *.pyo
 verification/
+
+# Never commit real infrastructure input or report exports
+private/
+imports/
+exports/
+local-projects/
+*.p12
+*.pfx
+*.kdbx
+credentials.json
+secrets.json
+
+# Team pilot data must be outside the checkout
+*.enc
+team-config.json
+team-vault/

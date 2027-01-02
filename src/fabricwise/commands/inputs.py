@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path, PureWindowsPath
 
 from fabricwise.adapters.file_import import load_evidence, read_document
+from fabricwise.adapters.privacy import reject_credentials
 from fabricwise.assessment.allocation import CandidateAllocation, validate_allocation
 from fabricwise.assessment.results import AssessmentRequest
 from fabricwise.evidence.freshness import utc_time
@@ -24,6 +25,7 @@ def timestamp(value):
 
 
 def checked_request(data):
+    reject_credentials(data)
     data = dict(data)
     data["as_of"] = timestamp(data.get("as_of"))
     request = AssessmentRequest.model_validate(data)

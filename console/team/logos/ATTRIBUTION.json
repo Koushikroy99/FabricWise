@@ -1,0 +1,214 @@
+{
+  "prometheus": {
+    "title": "Prometheus",
+    "source": "https://prometheus.io",
+    "license": null,
+    "guidelines": null
+  },
+  "dcgm": {
+    "title": "NVIDIA",
+    "source": "https://www.nvidia.com/en-us",
+    "license": null,
+    "guidelines": null
+  },
+  "ufm": {
+    "title": "NVIDIA",
+    "source": "https://www.nvidia.com/en-us",
+    "license": null,
+    "guidelines": null
+  },
+  "grafana": {
+    "title": "Grafana",
+    "source": "https://grafana.com",
+    "license": null,
+    "guidelines": null
+  },
+  "kubernetes": {
+    "title": "Kubernetes",
+    "source": "https://github.com/kubernetes/kubernetes/tree/cac53883f4714452f3084a22e4be20d042a9df33/logo",
+    "license": null,
+    "guidelines": null
+  },
+  "opentelemetry": {
+    "title": "opentelemetry",
+    "source": "https://github.com/gilbarbara/logos",
+    "license": {
+      "title": "CC0",
+      "spdx": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt"
+    },
+    "note": "SVG Logos artwork; trademarks remain with their owners"
+  },
+  "datadog": {
+    "title": "Datadog",
+    "source": "https://www.datadoghq.com/about/resources",
+    "license": null,
+    "guidelines": "https://www.datadoghq.com/about/resources/"
+  },
+  "icinga": {
+    "title": "Icinga",
+    "source": "https://github.com/Icinga/icingaweb2/blob/293021b2000e9d459387153ca5690f97e0184aaa/public/img/icinga-logo-compact.svg",
+    "license": null,
+    "guidelines": null
+  },
+  "influxdb": {
+    "title": "InfluxDB",
+    "source": "https://influxdata.github.io/branding/logo/downloads/",
+    "license": null,
+    "guidelines": "https://influxdata.github.io/branding/logo/usage/"
+  },
+  "vmware": {
+    "title": "vmware",
+    "source": "https://github.com/gilbarbara/logos",
+    "license": {
+      "title": "CC0",
+      "spdx": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt"
+    },
+    "note": "SVG Logos artwork; trademarks remain with their owners"
+  },
+  "elastic": {
+    "title": "Elastic",
+    "source": "https://www.elastic.co/brand",
+    "license": null,
+    "guidelines": null
+  },
+  "splunk": {
+    "title": "splunk",
+    "source": "https://github.com/gilbarbara/logos",
+    "license": {
+      "title": "CC0",
+      "spdx": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt"
+    },
+    "note": "SVG Logos artwork; trademarks remain with their owners"
+  },
+  "newrelic": {
+    "title": "New Relic",
+    "source": "https://newrelic.com/about/media-assets",
+    "license": null,
+    "guidelines": "https://newrelic.com/about/media-assets#guidelines"
+  },
+  "dynatrace": {
+    "title": "Dynatrace",
+    "source": "https://www.dynatrace.com/company/press-kit/",
+    "license": null,
+    "guidelines": null
+  },
+  "linux": {
+    "title": "Linux",
+    "source": "https://www.linuxfoundation.org/the-linux-mark/",
+    "license": null,
+    "guidelines": null
+  },
+  "dell": {
+    "title": "Dell",
+    "source": "https://www.dell.com",
+    "license": null,
+    "guidelines": "https://brand.delltechnologies.com/logos/"
+  },
+  "cisco": {
+    "title": "Cisco",
+    "source": "https://www.cisco.com",
+    "license": null,
+    "guidelines": null
+  },
+  "juniper": {
+    "title": "Juniper Networks",
+    "source": "https://www.juniper.net/us/en/company/press-center/images/image-library/logos/",
+    "license": null,
+    "guidelines": "https://www.juniper.net/us/en/company/press-center/images/image-library/logos/"
+  },
+  "ansible": {
+    "title": "Ansible",
+    "source": "https://www.ansible.com/logos",
+    "license": null,
+    "guidelines": null
+  },
+  "terraform": {
+    "title": "Terraform",
+    "source": "https://www.hashicorp.com/brand",
+    "license": null,
+    "guidelines": "https://www.hashicorp.com/brand"
+  },
+  "googlecloud": {
+    "title": "google-cloud",
+    "source": "https://github.com/gilbarbara/logos",
+    "license": {
+      "title": "CC0",
+      "spdx": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt"
+    },
+    "note": "SVG Logos artwork; trademarks remain with their owners"
+  },
+  "nutanix": {
+    "title": "Nutanix",
+    "source": "https://www.nutanix.com/content/dam/nutanix/en/cmn/documents/nutanix-brandbook.pdf",
+    "license": null,
+    "guidelines": null
+  },
+  "netdata": {
+    "title": "Netdata",
+    "source": "https://www.netdata.cloud",
+    "license": null,
+    "guidelines": null
+  },
+  "thanos": {
+    "title": "Thanos",
+    "source": "https://thanos.io",
+    "license": null,
+    "guidelines": null
+  },
+  "victoriametrics": {
+    "title": "VictoriaMetrics",
+    "source": "https://github.com/VictoriaMetrics/VictoriaMetrics/blob/24d61bf19374b42ef9839c13c7d35ce8888170e0/docs/assets/images/vm_logo.svg",
+    "license": null,
+    "guidelines": "https://docs.victoriametrics.com/#victoriametrics-logo"
+  },
+  "zabbix": {
+    "title": "zabbix",
+    "source": "https://github.com/gilbarbara/logos",
+    "license": {
+      "title": "CC0",
+      "spdx": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt"
+    },
+    "note": "SVG Logos artwork; trademarks remain with their owners"
+  },
+  "solarwinds": {
+    "title": "solarwinds",
+    "source": "https://github.com/gilbarbara/logos",
+    "license": {
+      "title": "CC0",
+      "spdx": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt"
+    },
+    "note": "SVG Logos artwork; trademarks remain with their owners"
+  },
+  "cloudwatch": {
+    "title": "aws-cloudwatch",
+    "source": "https://github.com/gilbarbara/logos",
+    "license": {
+      "title": "CC0",
+      "spdx": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt"
+    },
+    "note": "SVG Logos artwork; trademarks remain with their owners"
+  },
+  "azuremonitor": {
+    "title": "azure-icon",
+    "source": "https://github.com/gilbarbara/logos",
+    "license": {
+      "title": "CC0",
+      "spdx": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt"
+    },
+    "note": "SVG Logos artwork; trademarks remain with their owners"
+  },
+  "netbox": {
+    "title": "NetBox Labs",
+    "source": "https://netboxlabscms.kinsta.cloud/wp-content/uploads/2026/12/netbox-labs-logo-dark-teal.svg",
+    "license": "Official media kit; trademark rights reserved, identification only",
+    "guidelines": "https://netboxlabs.com/media-kit/"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "qualification_pass": "15bd6f77a375b021f7901c8da61ced13173e803bdf56d92f8362a3ad9a0a02cd",
+  "qualification_fail": "74e30454436865bfae940fd97a4104735dede8ab88e13d6bb654ae2fbd053ce4",
+  "qualification_missing": "4d1bad94049e69c77882f971930b07975c25396a19b5788ec99550f94f5d8ad7",
+  "ready_workload": "3fda47cad5723744062fcbd4ddefce6b9cda55ec33d5c28a28980dc15ae682c1",
+  "insufficient_gpu_memory": "dd3e0aa2669b95d0fdfbb910787f819d1eeecb485e4e851dc873372c4342af22",
+  "missing_gpu_nic_relationship": "2d4aacb460290a318df9048d78799b570227e9bb9293ef138f85e1d209c91b87",
+  "degraded_network_link": "2c7a2051c5fb22d6c43ba652d29d77de6244a74db64802f7f06f2c6bd9587942",
+  "shared_failure_domain": "1226a5975e6e7cd4bc73f6ace1389c0aee0d794a562dd7d886e041f25bcc8798",
+  "incomplete_evidence": "81bd0e8a737f15a773edf379b11944bd054ff47a8fe0dce346e719001116885c",
+  "roce_v2_pfc_mismatch": "884dc7db930ca598b4c41f79378c9cf9ef76c126454687c7be69c06111815034",
+  "infiniband_active_ports": "3b949098fe71e2ea54a2339d0a67e752e3bcc9171b5c7848a8a4a39d0eae8bad",
+  "roce_v2_queue_congestion": "9ea5ae4fd739479b8468d463ae02568bb43676c3b55c2d74745df123172c6588",
+  "roce_v2_congestion": "1dfa31529d98e5682828a414f6700b4107bfc0b4f1380df73a1ae9236adfdeae",
+  "numa_affinity_local": "df39e0ea08aa4c076612dbbdcfcdb294f18da7d73b55bb6ee921071629b833aa",
+  "numa_affinity_cross": "8d032a905a84d665cdfc59e34a87789dbf96ba72eb2aec2732e7cdf90d18a066",
+  "numa_affinity_missing": "6091e871639961914f18cd18b1b97213f9cdb5550f90c92ae96c4fd308fce1c4"
+}

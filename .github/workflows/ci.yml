@@ -43,5 +43,21 @@ jobs:
           cache-dependency-path: console/package-lock.json
       - run: python -m pip install -e ".[dev]" -r console/requirements.txt httpx
       - run: npm --prefix console ci
-      - run: python -m pytest -q console/tools/test_adapter.py
+      - run: python console/tools/generate_data.py
       - run: npm --prefix console run build
+      - run: python console/tools/portable.py
+      - run: python -m pytest -q console/tools/test_adapter.py console/tools/test_team.py
+      - run: npx --prefix console playwright install --with-deps chromium --only-shell
+      - name: Browser smoke tests (local and portable)
+        run: |
+          python -m uvicorn server:app --app-dir console/tools --host 127.0.0.1 --port 8765 --no-proxy-headers --no-access-log &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:8765/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fs http://127.0.0.1:8765/ > /dev/null
+          node console/tools/smoke.cjs
+          node console/tools/privacy-smoke.cjs
+          node console/tools/numa-inspector-smoke.cjs

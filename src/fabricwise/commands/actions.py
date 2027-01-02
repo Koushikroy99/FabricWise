@@ -13,12 +13,25 @@ from .inputs import assessment_inputs, checked_request, validate_input
 
 READINESS_CODES = {"READY": 0, "NOT_READY": 1, "INDETERMINATE": 2}
 EXAMPLES = {
+    "atlas_roce": ("Atlas AI Training — Ethernet fabric", "NOT_READY"),
+    "orion_hpc": ("Orion HPC — InfiniBand fabric", "INDETERMINATE"),
+    "meridian_ai": ("Meridian AI Inference — RoCEv2 fabric", "NOT_READY"),
+    "qualification_pass": ("Distributed training — qualification passed", "READY"),
+    "qualification_fail": ("Distributed training — GPU and NCCL failures", "NOT_READY"),
+    "qualification_missing": ("Distributed training — missing test evidence", "INDETERMINATE"),
     "ready_workload": ("Ready compute workload", "READY"),
     "insufficient_gpu_memory": ("Insufficient GPU memory", "NOT_READY"),
     "missing_gpu_nic_relationship": ("Missing GPU-to-NIC relationship", "INDETERMINATE"),
     "degraded_network_link": ("Degraded network link", "NOT_READY"),
     "shared_failure_domain": ("Shared failure domain", "NOT_READY"),
     "incomplete_evidence": ("Incomplete infrastructure evidence", "INDETERMINATE"),
+    "roce_v2_pfc_mismatch": ("RoCEv2 PFC mismatch", "NOT_READY"),
+    "infiniband_active_ports": ("InfiniBand active ports", "INDETERMINATE"),
+    "roce_v2_queue_congestion": ("RoCEv2 ECN and queue occupancy", "NOT_READY"),
+    "roce_v2_congestion": ("RoCEv2 congestion diagnostics", "NOT_READY"),
+    "numa_affinity_local": ("GPU NUMA locality — local pairs", "READY"),
+    "numa_affinity_cross": ("GPU NUMA locality — cross-NUMA pair", "NOT_READY"),
+    "numa_affinity_missing": ("GPU NUMA locality — missing evidence", "INDETERMINATE"),
 }
 
 
@@ -109,3 +122,35 @@ def examples_command(args):
         report = execute_request(request)
         emit(args, render(report, args.format), [path])
     return READINESS_CODES[report.assessment.overall_readiness.value]
+
+
+def onboard_command(args):
+    from fabricwise.commands.inputs import checked_request, load_request
+    from fabricwise.telemetry.onboarding import Packet, onboard
+
+    data, sources = load_request(args.request)
+    request = checked_request(data)
+    packet = Packet.model_validate(read_document(args.packet))
+    enriched, summary = onboard(request, packet)
+    if args.dry_run and args.output:
+        raise ValueError("Dry-run cannot write output")
+    if args.output and args.output.resolve() in {p.resolve() for p in [*sources, args.packet]}:
+        raise ValueError("Input files cannot be overwritten")
+    emit(args, json.dumps(summary if args.dry_run else enriched.model_dump(mode="json"), indent=2) + "\n", protected=[*sources, args.packet])
+    return 0
+
+
+def prometheus_command(args):
+    from fabricwise.telemetry.prometheus import ExportPair, convert
+
+    packet = convert(ExportPair.model_validate(read_document(args.input)))
+    emit(args, packet.model_dump_json(indent=2) + "\n", protected=[args.input])
+    return 0
+
+
+def pci_inspect_command(args):
+    from fabricwise.telemetry.collect import inspect_pci_hierarchy
+
+    result = inspect_pci_hierarchy(args.resource_id, args.source_id, args.pci_device)
+    emit(args, json.dumps(result, indent=2) + "\n")
+    return 0

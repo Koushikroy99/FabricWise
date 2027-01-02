@@ -1,6 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const os=require('node:os'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const selectScenario=async(page,id)=>{await page.getByRole('button',{name:'Select assessment scenario'}).click();await page.locator('[data-scenario="'+id+'"]').click()};
 const capture=async (page,name)=>{await page.waitForTimeout(700);await page.screenshot({path:path.join(os.tmpdir(),name),fullPage:false})};
 (async()=>{
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true,args:['--no-sandbox']});
@@ -9,23 +10,56 @@ const capture=async (page,name)=>{await page.waitForTimeout(700);await page.scre
  await page.goto('http://127.0.0.1:8765');
  await page.getByRole('heading',{name:'Readiness overview'}).waitFor();
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
- assert.equal(await page.locator('.total-checks b').innerText(),'30');
- assert.equal(await page.locator('.map-edge.flagged').count(),1);
+ assert.equal(await page.locator('.total-checks b').innerText(),'56');
+ assert.equal(await page.locator('.map-edge.flagged').count(),1);assert.equal(await page.locator('.map-edge').count(),12);
  assert.equal(await page.locator('.map-device.flagged').count(),1);
  const cable=page.locator('.map-edge:not(.flagged)').first();
+ assert.equal(await cable.locator('.cable-trace').evaluate(el=>getComputedStyle(el).animationIterationCount),'infinite');
+ await page.locator('.map-panel').getByRole('button',{name:'Pause cable animation'}).click();
+ assert.equal(await cable.locator('.cable-trace').evaluate(el=>getComputedStyle(el).animationName),'none');
+ await page.locator('.map-panel').getByRole('button',{name:'Play cable animation'}).click();
  await cable.focus();
- assert.equal(await cable.locator('.cable-trace').evaluate(el=>getComputedStyle(el).animationName),'cable-trace');
+ assert.equal(await cable.locator('.cable-trace').evaluate(el=>getComputedStyle(el).animationName),'flow-loop');
  await page.emulateMedia({reducedMotion:'reduce'});
  assert.equal(await cable.locator('.cable-trace').evaluate(el=>getComputedStyle(el).animationName),'none');
  await page.emulateMedia({reducedMotion:'no-preference'});
  await cable.evaluate(el=>el.blur());
  assert.match(await page.locator('.speed-summary').innerText(),/100[\s\S]*200/);
- await capture(page,'fw-precision-overview.png');
+ assert.equal(await page.locator('.numa-mini-pair.warn').count(),1);assert.equal(await page.locator('.numa-mini-pair.good').count(),3);assert.equal(await page.locator('.accelerator-compact').count(),1);assert.ok(await page.locator('.chart-row').count()>0);
+ await page.evaluate(()=>{window.scrollTo(0,0);for(const e of document.querySelectorAll('.main,#workspace'))e.scrollTop=0});await capture(page,'fw-precision-overview.png');
+ await selectScenario(page,'orion_hpc');assert.equal(await page.locator('.map-edge').count(),4);assert.equal(await page.locator('.map-device').count(),6);await page.evaluate(()=>{window.scrollTo(0,0);for(const e of document.querySelectorAll('.main,#workspace'))e.scrollTop=0});await capture(page,'fw-b2-orion.png');
+ await selectScenario(page,'meridian_ai');assert.equal(await page.locator('.map-edge').count(),4);assert.equal(await page.locator('.map-device').count(),5);await page.evaluate(()=>{window.scrollTo(0,0);for(const e of document.querySelectorAll('.main,#workspace'))e.scrollTop=0});await capture(page,'fw-b2-meridian.png');
+ await selectScenario(page,'atlas_roce');
+ await page.getByRole('button',{name:'Select assessment scenario'}).click();
+ assert.equal(await page.locator('[data-scenario]').count(),19);await capture(page,'fw-beta-catalog.png');
+ await page.getByLabel('Search assessments').fill('distributed');
+ assert.equal(await page.locator('[data-scenario]').count(),3);
+ await capture(page,'fw-scenario-selector.png');
+ await page.keyboard.press('Escape');
+ await selectScenario(page,'qualification_fail');
+ await page.getByRole('heading',{name:'Accelerator qualification'}).waitFor();
+ assert.equal(await page.locator('.qualification-grid button .tone-bad').count(),3);
+ await capture(page,'fw-qualification.png');
+ await selectScenario(page,'degraded_network_link');
+ await selectScenario(page,'numa_affinity_cross');
+ await page.locator('.switcher').getByRole('button',{name:'NUMA',exact:true}).click();
+ await page.getByText('Topology & accelerator intelligence',{exact:true}).waitFor();
+ assert.equal(await page.locator('.numa-edge.warn').count(),1);
+ assert.equal(await page.locator('.numa-edge.good').count(),3);
+ await capture(page,'fw-numa-cross.png');
+ await selectScenario(page,'numa_affinity_missing');
+ await page.locator('.switcher').getByRole('button',{name:'NUMA',exact:true}).click();await page.locator('.numa-edge.unknown').first().waitFor();
+ await selectScenario(page,'roce_v2_queue_congestion');
+ await page.getByRole('heading',{name:'Congestion diagnostics'}).waitFor();
+ assert.match(await page.locator('.diagnostic-grid').innerText(),/393,216/);
+ assert.match(await page.locator('.diagnostic-grid').innerText(),/180/);
+ await capture(page,'fw-congestion-queue.png');
+ await selectScenario(page,'degraded_network_link');
  await page.getByRole('button',{name:'Checks',exact:true}).click();
  await page.getByRole('heading',{name:'Checks by family'}).waitFor();
  assert.ok(await page.locator('.chart-row').count()>1);
- await page.getByRole('button',{name:'Compare',exact:true}).click();
- assert.equal(await page.locator('.chart-row').count(),9);
+ await page.locator('.switcher').getByRole('button',{name:'Compare',exact:true}).click();
+ await page.getByLabel('Compare to').selectOption('ready_workload'); assert.ok(await page.locator('.comparison-workspace tbody tr').count()>0);
  await capture(page,'fw-snapshot-comparison.png');
  await page.getByRole('button',{name:'Fabric',exact:true}).click();
  await page.getByRole('button',{name:'Inspect link uplink-0-0',exact:true}).click();
@@ -88,11 +122,11 @@ const capture=async (page,name)=>{await page.waitForTimeout(700);await page.scre
  await page.locator('.inventory-summary button').filter({hasText:/^GPU/}).click();
  await page.getByRole('textbox',{name:'Search infrastructure IDs or types'}).fill('gpu-0-0');
  await page.getByRole('button',{name:'gpu-0-0',exact:true}).click();
- await page.getByRole('heading',{name:'Declared attributes'}).waitFor();
+ await page.getByRole('heading',{name:'Device / resource details'}).waitFor();
  await page.getByRole('button',{name:'Close investigation'}).click();
  await page.getByRole('button',{name:'Fabric',exact:true}).click();
  await capture(page,'fw-precision-topology.png');
- await page.getByRole('button',{name:'Accelerators',exact:true}).click();
+ await page.locator('#workspace .tabs').getByRole('button',{name:'Accelerators',exact:true}).click();
  assert.ok(await page.locator('.graph-edge.cable-accelerator').count()>0);
  await capture(page,'fw-accelerators.png');
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Policies',exact:true}).click();await page.getByRole('heading',{name:'Policy explorer'}).waitFor();
@@ -103,6 +137,7 @@ const capture=async (page,name)=>{await page.waitForTimeout(700);await page.scre
  assert.equal(await page.locator('.policy-content tbody tr').count(),1);
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Reports',exact:true}).click();await page.getByRole('heading',{name:'Report viewer'}).waitFor();
  await capture(page,'fw-atelier-report.png');
+ const sd=page.waitForEvent('download');await page.getByRole('button',{name:'Shareable summary'}).click();const sf=await sd;assert.equal(sf.suggestedFilename(),'fabricwise-shareable-summary.json');const summary=JSON.parse(require('node:fs').readFileSync(await sf.path(),'utf8'));assert.deepEqual(Object.keys(summary).sort(),['counts','mandatory_failures','mandatory_unknowns','overall_readiness','schema','synthetic']);
  assert.equal(await page.locator('.code-line').count(),600);
  await page.getByRole('button',{name:'Next report lines'}).click();
  assert.equal(await page.locator('.line-number').first().innerText(),'601');
@@ -115,22 +150,52 @@ const capture=async (page,name)=>{await page.waitForTimeout(700);await page.scre
  await page.getByRole('heading',{name:'Readiness overview'}).waitFor();
  await page.getByRole('button',{name:'Browse records'}).click();
  await page.locator('.assessment-distribution button').filter({hasText:'Not ready'}).click();
- assert.equal(await page.locator('tbody tr').count(),5);
+ assert.equal(await page.locator('tbody tr').count(),10);
  await page.locator('.assessment-distribution button').filter({hasText:'Not ready'}).click();
  await capture(page,'fw-atelier-assessments.png');
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Overview',exact:true}).click();
  for(const [name,status] of [['ready_workload','Ready for allocation'],['insufficient_gpu_memory','Not ready'],['missing_gpu_nic_relationship','Indeterminate'],['degraded_network_link','Not ready'],['shared_failure_domain','Not ready'],['incomplete_evidence','Indeterminate'],['roce_v2_pfc_mismatch','Not ready'],['infiniband_active_ports','Indeterminate'],['roce_v2_congestion','Not ready']]){
- await page.getByLabel('Select assessment scenario').selectOption(name);
+ await selectScenario(page,name);
  assert.equal(await page.locator('.verdict-label').innerText(),status);
  assert.equal(await page.locator('.total-checks b').count(),1);
- if(name==='ready_workload'){assert.equal(await page.locator('.allocation-device').count(),2);await capture(page,'fw-atelier-ready.png');await page.getByRole('button',{name:'Allocation',exact:true}).click();await capture(page,'fw-allocation.png');}
+ if(name==='ready_workload'){await capture(page,'fw-atelier-ready.png');await page.locator('.switcher').getByRole('button',{name:'Allocation',exact:true}).click();assert.equal(await page.locator('.allocation-device').count(),2);await capture(page,'fw-allocation.png');}
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  }
- await page.getByLabel('Select assessment scenario').selectOption('degraded_network_link');
+ await selectScenario(page,'degraded_network_link');
  await page.locator('.check-legend button').filter({hasText:'Failed'}).click();
  assert.equal(await page.locator('.findings tbody tr').count(),1);
  await page.getByRole('button',{name:'Re-run',exact:true}).click();await page.getByRole('button',{name:'Re-run',exact:true}).waitFor();
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Overview',exact:true}).click();
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Onboarding',exact:true}).click();
+ await page.getByRole('heading',{name:'Evidence onboarding'}).waitFor();
+ await capture(page,'fw-onboarding.png');
+ await page.getByLabel('Assessment request',{exact:true}).setInputFiles({name:'assessment-request.json',mimeType:'application/json',buffer:require('node:fs').readFileSync(path.join(__dirname,'..','..','examples','onboarding','request.json'))});
+ await page.getByLabel('Mapped evidence packet',{exact:true}).setInputFiles(path.join(__dirname,'..','..','examples','onboarding','temperature_packet.json'));
+ await page.getByRole('button',{name:'Validate & evaluate'}).click();
+ await page.getByRole('heading',{name:'Import result'}).waitFor();
+ await capture(page,'fw-onboarding-result.png');
+ const enriched=page.waitForEvent('download');await page.getByRole('button',{name:'Export enriched request'}).click();assert.equal((await enriched).suggestedFilename(),'fabricwise-enriched-request.json');
+ await page.getByRole('button',{name:'Open assessment',exact:true}).click();
+ await page.getByRole('textbox',{name:'Search findings or resource IDs'}).waitFor();
+ await page.getByRole('button',{name:'Select assessment scenario'}).click();
+ assert.equal(await page.locator('[data-scenario]').count(),20); await page.keyboard.press('Escape');
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Overview',exact:true}).click();
+ await selectScenario(page,'degraded_network_link');
+ await page.getByRole('heading',{name:'Readiness overview'}).waitFor();
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Overview',exact:true}).click();
+ await selectScenario(page,'atlas_roce');
+ for(const [nav,heading] of [['Projects','Project library'],['Investigations','Investigations'],['Compare','Assessment comparison'],['Accelerators','Accelerator intelligence'],['Fabric diagnostics','Fabric diagnostics'],['Qualification','Workload qualification'],['Evidence sources','Evidence sources'],['Project editor','Project editor']]){
+   await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:nav,exact:true}).click();
+   await page.getByRole('heading',{name:heading,exact:true}).waitFor();
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await capture(page,'fw-beta-'+nav.toLowerCase().replaceAll(' ','-')+'.png');
+ }
+ await page.getByRole('button',{name:'Load demo request'}).click();await page.getByLabel('Request JSON').waitFor();const original=await page.getByLabel('Request JSON').inputValue();
+ await page.getByRole('button',{name:'Allocation',exact:true}).click();const allocation=JSON.parse(await page.getByLabel('Request JSON').inputValue());const invalid={...allocation,gpu_ids:['no-such-gpu']};await page.getByLabel('Request JSON').fill(JSON.stringify(invalid));await page.getByRole('button',{name:'Validate & evaluate'}).click();await page.getByRole('alert').waitFor();
+ await page.getByLabel('Request JSON').fill(JSON.stringify(allocation));await page.getByRole('button',{name:'Validate & evaluate'}).click();await page.getByRole('heading',{name:'Validated revision'}).waitFor();await capture(page,'fw-beta-editor-result.png');
+ await page.getByRole('button',{name:'Open as new assessment'}).click();await page.getByRole('textbox',{name:'Search findings or resource IDs'}).waitFor();await page.getByRole('button',{name:'Select assessment scenario'}).click();assert.equal(await page.locator('[data-scenario]').count(),21);await page.keyboard.press('Escape');
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Project editor',exact:true}).click();assert.deepEqual(JSON.parse(await page.getByLabel('Request JSON').inputValue()),JSON.parse(original));
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Overview',exact:true}).click();await selectScenario(page,'atlas_roce');
  await page.getByRole('button',{name:'Light theme'}).click();assert.equal(await page.locator('html').getAttribute('data-theme'),'light');await capture(page,'fw-precision-light.png');
  await page.getByRole('button',{name:'Dark theme'}).click();
  await page.setViewportSize({width:390,height:844});await capture(page,'fw-precision-mobile.png');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -138,9 +203,9 @@ const capture=async (page,name)=>{await page.waitForTimeout(700);await page.scre
  const offline=await browser.newPage({viewport:{width:1536,height:950}});offline.on('pageerror',err=>errors.push(String(err)));
  await offline.goto(pathToFileURL(path.join(__dirname,'..','FabricWise_Console_Preview.html')).href);
  await offline.getByRole('heading',{name:'Readiness overview'}).waitFor();
- assert.equal(await offline.getByLabel('Select assessment scenario').locator('option').count(),9);
+ await offline.getByRole('button',{name:'Select assessment scenario'}).click(); assert.equal(await offline.locator('[data-scenario]').count(),19); await offline.getByRole('button',{name:'Close assessment selector'}).click();
  for(const [id,verdict] of [['roce_v2_pfc_mismatch','Not ready'],['infiniband_active_ports','Indeterminate'],['roce_v2_congestion','Not ready']]){
-   await offline.getByLabel('Select assessment scenario').selectOption(id);
+   await selectScenario(offline,id);
    assert.equal(await offline.locator('.verdict-label').innerText(),verdict);
    await offline.getByRole('button',{name:'Open assessment',exact:true}).click();
    await offline.keyboard.press('Escape');
@@ -149,7 +214,19 @@ const capture=async (page,name)=>{await page.waitForTimeout(700);await page.scre
    await capture(offline,'fw-'+id+'.png');
    await offline.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Overview',exact:true}).click();
  }
- await offline.getByLabel('Select assessment scenario').selectOption('degraded_network_link');
+ for(const [id,verdict,locality] of [['numa_affinity_local','Ready for allocation','PASS'],['numa_affinity_cross','Not ready','FAIL'],['numa_affinity_missing','Indeterminate','UNKNOWN']]){
+   await selectScenario(offline,id);
+   assert.equal(await offline.locator('.verdict-label').innerText(),verdict);
+   await offline.getByRole('button',{name:'Open assessment',exact:true}).click();
+   await offline.keyboard.press('Escape');
+   await offline.getByRole('textbox',{name:'Search findings or resource IDs'}).fill('network.affinity.same_numa');
+   const row=offline.locator('.findings tbody tr');
+   assert.equal(await row.count(),1);
+   assert.match(await row.innerText(),new RegExp(locality));
+   await capture(offline,'fw-'+id+'.png');
+   await offline.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Overview',exact:true}).click();
+ }
+ await selectScenario(offline,'degraded_network_link');
  const source=await browser.newPage();
  await source.goto(pathToFileURL(path.join(__dirname,'..','index.html')).href).catch(()=>{});
  await source.waitForURL('**/FabricWise_Console_Preview.html');
@@ -165,5 +242,5 @@ const capture=async (page,name)=>{await page.waitForTimeout(700);await page.scre
  await offline.keyboard.press('Escape');
  assert.equal(await offline.locator('.inspector').count(),0);
  assert.deepEqual(errors,[]);await browser.close();
- console.log('PASS: dashboard data/flagged topology, allocation and issue drill-down, 9 scenarios, finding and snapshot filters, multi-condition explorer, saved views, grouping, display and CSV, evidence, graph, policy, report paging and download, re-run, both themes, mobile, standalone file and no page errors');
+ console.log('PASS: dashboard data/flagged topology, allocation and issue drill-down, 19 scenarios, finding and snapshot filters, multi-condition explorer, saved views, grouping, display and CSV, evidence, graph, policy, report paging and download, re-run, both themes, mobile, standalone file and no page errors');
 })().catch(e=>{console.error(e);process.exit(1)});

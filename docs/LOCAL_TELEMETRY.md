@@ -55,7 +55,21 @@ This is not scheduler availability, physical memory certification or a
 GPU stress test. No GPU allocation or operational health claim is inferred.
 The subprocess is bounded to 10 seconds and executes only query options.
 
-The three modes are mutually exclusive. Combine evidence arrays only after
+### GPU/NIC PCI NUMA locality (Linux)
+
+```bash
+fabricwise collect --resource-id nic-0-0 --source-id host-01-pci \
+  --pci-device 0000:af:00.0 --output nic-numa.json
+```
+
+Use the full PCI address (domain:bus:device.function) for the actual GPU or
+NIC mapped in your inventory. This reads one `numa_node` sysfs attribute,
+emitting an observed `device_numa_node` record scoped to `host-device`.
+Missing, unreadable or negative values (including -1) produce no record
+and an unsuccessful collection, not a fabricated zero. No topology or
+performance inference is performed. See [GPU locality](GPU_AFFINITY.md).
+
+The four modes are mutually exclusive. Combine evidence arrays only after
 reviewing the resource mappings, source, timestamps and measurement semantics.
 Use the resulting evidence document with the separate-input assessment
 command or embed its evidence list in your request. Set an explicit

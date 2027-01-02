@@ -1,0 +1,62 @@
+/* Scoped January refinements; existing navigation and typography remain intact. */
+.scenario-premium{display:flex;align-items:center;gap:0;position:relative;border:1px solid var(--border);border-radius:7px;background:var(--surface);padding:0 7px 0 9px;min-height:34px;max-width:100%}
+.scenario-premium:hover,.scenario-premium:focus-within{border-color:var(--accent)}
+.scenario-premium .scenario-origin{font-size:9px;font-weight:650;letter-spacing:.065em;display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted)}
+.origin-dot{width:7px;height:7px;border-radius:100%;background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 15%,transparent)}
+.origin-dot.local-dot{background:var(--accent);box-shadow:none}
+.scenario-divider{height:18px;width:1px;background:var(--border);margin-left:4px}
+.scenario-premium select{border:0;background:transparent;box-shadow:none;min-height:32px;max-width:310px;padding:5px 20px 5px 9px;color:var(--text);font-size:11.5px;font-weight:550;outline-offset:1px}
+.scenario-premium>svg{position:absolute;right:8px;pointer-events:none}
+.flow-toggle{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid var(--border);background:var(--surface);border-radius:5px;font-size:10px;white-space:nowrap;color:var(--muted)}
+.flow-toggle[aria-pressed=true]{color:var(--text)}.flow-toggle:hover{border-color:var(--accent)}
+.flow-on .cable-trace{opacity:.8;stroke-width:2;stroke-dasharray:1 11;animation:flow-loop 1.35s linear infinite}
+.flow-off .cable-trace{animation:none!important;opacity:0!important}
+@keyframes flow-loop{to{stroke-dashoffset:-24}}
+@media(prefers-reduced-motion:reduce){.flow-on .cable-trace{animation:none!important;opacity:0!important}}
+.control-overview .overview-status{border-radius:8px;margin-bottom:16px}
+.control-overview .decision{padding:17px 16px}
+.control-overview .verdict-label{font-size:19px;font-weight:650}
+.control-overview .overview-checks{padding:14px 16px}
+.control-overview .check-legend button{padding:5px 8px}
+.control-overview .check-track{height:5px}
+.control-overview .work-panel,.control-overview .overview-aside{border-radius:7px}
+.control-overview .map-panel .panel-header{min-height:43px}
+.numa-workbench{padding:13px;background:var(--surface);color:var(--text);min-width:0}
+.numa-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.numa-heading h3{font-size:14px;font-weight:650;margin:0 0 3px}.numa-heading p{font-size:11px;color:var(--muted);margin:0}
+.numa-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.numa-metrics>div{padding:10px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:7px}
+.numa-metrics>div:last-child{border:0}.numa-metrics span{font-size:10px;display:flex;align-items:center;gap:6px;color:var(--muted)}.numa-metrics b{font-size:22px;font-weight:600}
+.numa-hosts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:10px}
+.numa-host{min-width:0;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:var(--graph-bg)}
+.numa-host-title{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;background:var(--side);border-bottom:1px solid var(--border);font-size:11px}
+.numa-host-title span{margin-left:auto;color:var(--muted);font-size:10px}.numa-scroll{overflow:auto;padding:7px}.numa-scroll svg{display:block;width:100%;height:auto}
+.numa-zone{fill:var(--surface);stroke:var(--border);stroke-dasharray:3 3}.numa-zone-label{fill:var(--muted);font-size:10px;font-weight:600;letter-spacing:1px}
+.numa-device{cursor:pointer;color:var(--accent)}.numa-device rect{fill:var(--side);stroke:var(--border)}.numa-device text{fill:var(--text);font-size:10px}.numa-device:hover rect,.numa-device:focus-visible rect{stroke:var(--accent)}
+.numa-edge{cursor:pointer;--local-color:var(--unknown)}.numa-edge.good{--local-color:var(--cable-green)}.numa-edge.warn{--local-color:var(--cable-yellow)}.numa-line{fill:none;stroke:var(--local-color);stroke-width:1.8}.numa-edge.unknown .numa-line{stroke-dasharray:4 4}.numa-edge .cable-trace{stroke:var(--local-color)}.numa-edge:hover .numa-line,.numa-edge:focus-visible .numa-line{stroke-width:3}
+.numa-note{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:10px;line-height:1.5;color:var(--muted);padding-top:10px}.numa-note button{white-space:nowrap}
+.diagnostic-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr}.diagnostic-grid>div{padding:13px;border-right:1px solid var(--border);min-width:0}.diagnostic-grid>div:last-child{border:0}.diagnostic-grid h3{font-size:12px;margin:0 0 7px;font-weight:650}.diagnostic-grid p{font-size:11px;line-height:1.55;color:var(--muted);margin:0 0 9px}.diagnostic-grid small{font-size:10px;color:var(--muted);line-height:1.4}.diagnostic-metric{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:10px}.diagnostic-metric b{text-align:right;font-weight:500}.diagnostic-metric small{display:block}.diagnostic-link{display:flex;align-items:center;gap:5px;text-align:left;font-size:10px;color:var(--accent);padding:4px 0;overflow-wrap:anywhere}
+@media(max-width:800px){.diagnostic-grid{grid-template-columns:1fr}.diagnostic-grid>div{border-right:0;border-bottom:1px solid var(--border)}.numa-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.numa-metrics>div:nth-child(2){border-right:0}.numa-metrics>div:nth-child(-n+2){border-bottom:1px solid var(--border)}}
+@media(max-width:620px){.scenario-premium select{max-width:135px}.scenario-premium .scenario-origin{font-size:8px}.map-panel .panel-header{flex-wrap:wrap}.numa-workbench{padding:9px}.numa-note{flex-wrap:wrap}.flow-toggle span{display:none}}
+
+/* NUMA topology: accessible semantic strokes, stable routes, clear evidence state. */
+:root{--numa-local:#16805e;--numa-cross:#a56c08;--numa-unresolved:#718096}
+:root[data-theme=dark]{--numa-local:#42d29b;--numa-cross:#f4c55e;--numa-unresolved:#8793a7}
+.numa-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:0 1px 11px;font-size:11px;color:var(--muted)}
+.numa-legend>span:not(.numa-legend-note){display:flex;align-items:center;gap:6px}.numa-legend i{width:22px;height:0;border-top:2px solid var(--numa-local)}.numa-legend .warn i{border-color:var(--numa-cross)}.numa-legend .unknown i{border-color:var(--numa-unresolved);border-top-style:dashed}.numa-legend-note{margin-left:auto;font-size:10px}
+.numa-zone-label{font-size:12px;fill:var(--text)}.numa-lane-label{fill:var(--muted);font-size:8px;letter-spacing:.65px}
+.numa-edge.good{--local-color:var(--numa-local)}.numa-edge.warn{--local-color:var(--numa-cross)}.numa-edge.unknown{--local-color:var(--numa-unresolved)}
+.numa-edge .numa-line{stroke:var(--local-color);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;opacity:.85}
+.numa-edge .cable-trace{stroke:var(--local-color);stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 11;fill:none}
+.numa-edge.unknown .numa-line{stroke-dasharray:5 5;opacity:.8}.flow-on .numa-edge.unknown .cable-trace{animation:none!important;opacity:0!important}
+.flow-on .numa-edge:not(.unknown) .cable-trace{stroke-width:3.5;stroke-dasharray:1 11;opacity:1}
+.numa-edge.selected-numa .numa-line,.numa-edge:hover .numa-line,.numa-edge:focus-visible .numa-line{stroke-width:3.4;opacity:1}
+.numa-device.selected-numa rect{stroke:var(--accent);stroke-width:2}.numa-device text{font-size:11px}
+.numa-mini-pair.good .numa-mini-cable{background-image:repeating-linear-gradient(90deg,var(--numa-local) 0px,var(--numa-local) 3px,transparent 3px,transparent 6px)}
+.numa-mini-pair.warn .numa-mini-cable{background-image:repeating-linear-gradient(90deg,var(--numa-cross) 0px,var(--numa-cross) 3px,transparent 3px,transparent 6px)}
+.numa-mini-pair.unknown .numa-mini-cable{background-image:repeating-linear-gradient(90deg,var(--numa-unresolved) 0px,var(--numa-unresolved) 3px,transparent 3px,transparent 6px);animation:none}
+/* Keep the selected topology context visible beside the investigation panel. */
+.inspect-section dl dd{overflow-wrap:anywhere;min-width:0}.inspect-section .chips{max-width:100%;flex-wrap:wrap}.inspect-section .chip{max-width:100%;overflow-wrap:anywhere}
+/* The investigation panel replaces the secondary overview context while open. */
+.work-area.with-inspector .overview-grid{grid-template-columns:minmax(0,1fr)}
+.work-area.with-inspector .overview-aside{display:none}

@@ -40,6 +40,9 @@ def prepare_assessment(snapshot: InfrastructureSnapshot, policy: WorkloadPolicy,
     stamp = utc_time(as_of)
     policy = validate_policy(policy)
     a = validate_allocation(snapshot, allocation, workload_id=policy.workload.id)
+    q = policy.workload.qualification
+    if q is not None and q.test_scope is not None and q.test_scope != f"workload:{policy.workload.id}:candidate:{a.id}":
+        raise ValueError("Qualification test scope does not match allocation")
     risk = RiskPolicy.model_validate((risk_policy or RiskPolicy()).model_dump(mode="python"))
     # Structural graph witnesses establish relevant evidence requests. No hidden
     # operational-status filtering of the declared topology.

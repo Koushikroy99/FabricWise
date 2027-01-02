@@ -1,15 +1,18 @@
 """Map resolver judgments without repeating freshness or comparison logic."""
 from fabricwise.checks import combine, finding
+from fabricwise.checks.qualification import METRICS
 from fabricwise.models.enums import ResultStatus as S
 
 
 def _evaluate(ctx, conflict):
-    if not ctx.requirements:
+    requirements = {attr: req for attr, req in ctx.requirements.items()
+                    if (attr != "device_numa_node" and attr not in METRICS) or attr in ctx.policy.workload.evidence_requirements}
+    if not requirements:
         return []
-    rows = ctx.evidence_report.results
+    rows = [r for r in ctx.evidence_report.results if r.attribute in requirements]
     states = []
     notes = []
-    for attribute in sorted(ctx.requirements):
+    for attribute in sorted(requirements):
         matches = [r for r in rows if r.attribute == attribute]
         if not matches:
             states.append(S.UNKNOWN)

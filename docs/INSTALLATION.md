@@ -1,7 +1,7 @@
 # Installation
 
 Distribution name: fabricwise-core; CLI: fabricwise. Python 3.12+
-required, Linux 3.12 tested. Do not attempt a public PyPI install today.
+required, Linux 3.12 tested. Install from this repository or a locally built wheel; public PyPI availability is not assumed.
 
 From the extracted repository root, create a virtual environment and install
 the local project:
@@ -20,7 +20,7 @@ py -3.12 -m venv .venv
 
 For development use `python -m pip install -e ".[dev]"` in the activated
 environment. For a prebuilt wheel with a local dependency wheelhouse,
-use `python -m pip install --no-index --find-links /path/to/wheelhouse /path/to/fabricwise_core-0.2.0a1-py3-none-any.whl`.
+use `python -m pip install --no-index --find-links /path/to/wheelhouse /path/to/fabricwise_core-0.9.0b5-py3-none-any.whl`.
 Adjust paths for your OS. The wheelhouse must contain matching dependency
 wheels for the platform and Python version; building source offline also
 requires setuptools and wheel. Initial dependency acquisition may use an

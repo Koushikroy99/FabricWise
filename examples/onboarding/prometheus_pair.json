@@ -1,0 +1,59 @@
+{
+  "synthetic": true,
+  "mappings": [
+    {
+      "alias": "nic-port",
+      "resource_id": "nic-0-0-p-0",
+      "source_id": "synthetic-prometheus"
+    }
+  ],
+  "series": [
+    {
+      "mapping": "nic-port",
+      "attribute": "roce_ecn_marked_rate",
+      "labels": {
+        "__name__": "synthetic_ecn_counter",
+        "instance": "fixture",
+        "port": "nic-0-0-p-0"
+      }
+    }
+  ],
+  "before": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "synthetic_ecn_counter",
+            "instance": "fixture",
+            "port": "nic-0-0-p-0"
+          },
+          "value": [
+            1798675190,
+            "100"
+          ]
+        }
+      ]
+    }
+  },
+  "after": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "synthetic_ecn_counter",
+            "instance": "fixture",
+            "port": "nic-0-0-p-0"
+          },
+          "value": [
+            1798675200,
+            "120"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -82,7 +82,7 @@ def markdown(report: AssessmentReport) -> str:
             f"- Evaluated at: {a.evaluated_at.isoformat()}", f"- Overall readiness: **{a.overall_readiness.value}**",
             "", "## Workload requirements"]
     if report.workload_policy:
-        rows += ["", "```json", json.dumps(report.workload_policy.model_dump(mode="json"), indent=2, ensure_ascii=True).replace("`", "\\u0060"), "```"]
+        rows += ["", "```json", json.dumps(report.serialized_workload_policy(), indent=2, ensure_ascii=True).replace("`", "\\u0060"), "```"]
     else:
         rows += ["Policy inputs were not retained."]
     rows += ["", "## Candidate allocation", "", f"- ID: {esc(a.allocation.id)}"]

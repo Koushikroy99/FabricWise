@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fabricwise-core"
-version = "0.2.0a1"
+version = "0.9.0b5"
 description = "Infrastructure readiness and validation for AI infrastructure, GPU clusters, and HPC environments"
 readme = "README.md"
 requires-python = ">=3.12"

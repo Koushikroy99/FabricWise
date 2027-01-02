@@ -3,11 +3,13 @@ from dataclasses import dataclass
 from typing import Callable
 
 from fabricwise.checks import (
+    affinity,
     compute,
     congestion,
     consistency,
     evidence,
     network,
+    qualification,
     transport,
 )
 from fabricwise.models.assessment import Finding
@@ -54,7 +56,11 @@ def default_registry():
         Rule("FW-NET-007", "Observed host congestion and DCQCN", ("network.congestion.scope",
              "network.congestion.dcqcn_state", "network.congestion.roce_ecn_marked_rate",
              "network.congestion.roce_cnp_ignored_rate", "network.congestion.interface_rx_drop_rate",
-             "network.congestion.roce_cnp_sent_rate", "network.congestion.roce_cnp_handled_rate"), (), congestion.evaluate),
+             "network.congestion.roce_cnp_sent_rate", "network.congestion.roce_cnp_handled_rate", "network.congestion.host_max_queue_occupancy_bytes"),
+             (), congestion.evaluate),
+        Rule("FW-NET-008", "Observed GPU-to-NIC NUMA locality", ("network.affinity.same_numa",),
+             ("device_numa_node",), affinity.evaluate),
+        Rule("FW-QUAL-001", "GPU, PCIe and workload test qualification", qualification.QUAL_IDS, (), qualification.evaluate),
         Rule("FW-EVID-001", "Freshness", ("evidence.freshness",), ("policy-selected claims",), evidence.freshness),
         Rule("FW-EVID-002", "Conflicts", ("evidence.conflicts",), ("policy-selected claims",), evidence.conflicts),
     ])

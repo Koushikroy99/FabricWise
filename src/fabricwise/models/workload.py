@@ -1,7 +1,7 @@
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, model_serializer, model_validator
 
 from .common import Resource, StrictModel
 from .enums import EvidenceType
@@ -96,12 +96,32 @@ class CongestionRequirements(StrictModel):
     max_rx_drops_per_second: int | None = Field(default=None, ge=0, strict=True)
     max_cnp_sent_per_second: int | None = Field(default=None, ge=0, strict=True)
     max_cnp_handled_per_second: int | None = Field(default=None, ge=0, strict=True)
+    max_queue_occupancy_bytes: int | None = Field(default=None, ge=0, strict=True)
     max_age_seconds: int = Field(gt=0, strict=True)
+
+    @model_serializer(mode="wrap")
+    def serialize_legacy_compatible(self, handler):
+        data = handler(self)
+        if self.max_queue_occupancy_bytes is None:
+            data.pop("max_queue_occupancy_bytes", None)
+        return data
 
     @model_validator(mode="after")
     def nonempty(self):
         if not self.require_dcqcn and all(v is None for k, v in self.model_dump().items() if k.startswith("max_") and k != "max_age_seconds"):
             raise ValueError("Congestion policy must specify DCQCN or a counter threshold")
+        return self
+
+
+class AffinityRequirements(StrictModel):
+    require_same_numa: bool = Field(default=True, strict=True)
+    max_age_seconds: int = Field(gt=0, strict=True)
+    measurement_method: str | None = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def enabled(self):
+        if not self.require_same_numa:
+            raise ValueError("Omit affinity policy to disable same-NUMA assessment")
         return self
 
 
@@ -116,6 +136,16 @@ class NetworkRequirements(StrictModel):
     roce_v2: RoCEv2Requirements | None = None
     infiniband: InfiniBandRequirements | None = None
     congestion: CongestionRequirements | None = None
+    affinity: AffinityRequirements | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_legacy_compatible(self, handler):
+        # A disabled additive feature must not change the alpha.1 report shape
+        # or the deterministic assessment identity computed from the policy.
+        data = handler(self)
+        if self.affinity is None:
+            data.pop("affinity", None)
+        return data
 
     @model_validator(mode="after")
     def single_transport_scope(self):
@@ -137,6 +167,29 @@ class EvidenceRequirement(StrictModel):
             if value is not None and (not value.strip() or value != value.strip()):
                 raise ValueError("Policy context and source IDs must be nonblank and trimmed")
         return self
+class QualificationRequirements(StrictModel):
+    max_age_seconds: int = Field(gt=0, strict=True)
+    max_temperature_c: int | None = Field(default=None, ge=0, le=150, strict=True)
+    max_uncorrectable_ecc_total: int | None = Field(default=None, ge=0, strict=True)
+    max_xid_events: int | None = Field(default=None, ge=0, strict=True)
+    min_pcie_link_width: int | None = Field(default=None, gt=0, strict=True)
+    min_nic_pcie_link_width: int | None = Field(default=None, gt=0, strict=True)
+    min_pcie_link_speed_gtps: int | None = Field(default=None, gt=0, strict=True)
+    min_nic_pcie_link_speed_gtps: int | None = Field(default=None, gt=0, strict=True)
+    min_rdma_bandwidth_bps: int | None = Field(default=None, gt=0, strict=True)
+    min_nccl_bus_bandwidth_bps: int | None = Field(default=None, gt=0, strict=True)
+    test_scope: str | None = None
+
+    @model_validator(mode="after")
+    def requirements_present(self):
+        if not any(v is not None for k, v in self.model_dump().items()
+                   if k not in ("max_age_seconds", "test_scope")):
+            raise ValueError("Qualification policy must specify a threshold")
+        if (self.min_rdma_bandwidth_bps is not None or self.min_nccl_bus_bandwidth_bps is not None) and not self.test_scope:
+            raise ValueError("Test qualification requires explicit workload/candidate scope")
+        return self
+
+
 class WorkloadProfile(Resource):
     name: str
     type: str
@@ -145,6 +198,15 @@ class WorkloadProfile(Resource):
     evidence_requirements: dict[str, EvidenceRequirement] = Field(default_factory=dict)
     scope: AssessmentScope = Field(default_factory=AssessmentScope)
     classifications: dict[str, Classification] = Field(default_factory=dict)
+    qualification: QualificationRequirements | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_qualification(self, handler):
+        data = handler(self)
+        if self.qualification is None:
+            data.pop("qualification", None)
+        return data
+
 class WorkloadPolicy(StrictModel):
     schema_version: Literal["0.2"]
     workload: WorkloadProfile

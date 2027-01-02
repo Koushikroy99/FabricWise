@@ -5,7 +5,7 @@ import sys
 import pytest
 
 
-@pytest.mark.parametrize("args,word", [(["--help"],"assess"),(["--version"],"0.2.0")])
+@pytest.mark.parametrize("args,word", [(["--help"],"assess"),(["--version"],"0.9.0")])
 def test_help_version(args, word):
     result = subprocess.run([sys.executable,"-m","fabricwise.cli",*args], capture_output=True, text=True,
                             env={**os.environ,"PYTHONPATH":os.path.abspath("src")}, check=False)

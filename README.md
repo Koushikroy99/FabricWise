@@ -8,7 +8,7 @@
 
   [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
   [![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](docs/INSTALLATION.md)
-  [![Stage](https://img.shields.io/badge/Stage-alpha-orange.svg)](CHANGELOG.md)
+  [![Stage](https://img.shields.io/badge/Stage-beta_candidate-orange.svg)](CHANGELOG.md)
 
   [Quickstart](docs/QUICKSTART.md) · [Documentation](docs/INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md)
 </div>
@@ -22,6 +22,34 @@ allocation meets declared workload requirements.
 The assessment engine is offline-first. An optional local collector exports
 hardware observations for subsequent assessment.
 
+## Current beta release
+
+FabricWise v0.9.0-beta.5 provides an offline engineering console, workload
+readiness assessment, GPU-to-NIC locality and device/connection inspection.
+The optional team integration workspace provides project-scoped access and
+read-only evidence collection. See the [changelog](CHANGELOG.md) for release history.
+
+- **Topology and locality:** green same-NUMA, amber cross-NUMA and neutral
+  unresolved paths. Animated traces are illustrative, not measured traffic.
+- **Investigation:** inspect GPU, NIC, switch, node and connection attributes,
+  related findings and evidence within the current workspace.
+- **Qualification and onboarding:** map evidence to inventory, evaluate
+  operator-defined thresholds, compare snapshots and export reports.
+- **Integrations:** native read-only NetBox, Prometheus, Zabbix and Redfish
+  connectors, normalized evidence import and an HTTPS evidence gateway.
+  Other vendor entries describe supported import or gateway workflows, not
+  certified native integrations.
+
+[NUMA examples](docs/NUMA_SCENARIOS.md) · [Evidence onboarding](docs/EVIDENCE_ONBOARDING.md) · [Integration setup](docs/TEAM_INTEGRATIONS.md) · [Deployment requirements](docs/PRODUCTION_RELEASE.md)
+
+![Atlas NUMA locality and cross-boundary traces](console/screenshots/numa-atlas_roce.png)
+
+![Integration connector catalog (offline demonstration)](console/screenshots/integration-demo-catalog.png)
+
+All demonstration projects use fictional infrastructure and synthetic evidence.
+Physical hardware validation, enterprise hosting and independent security review
+remain outstanding.
+
 ## Engineering console
 
 Explore GPU workload readiness, infrastructure relationships, evidence,
@@ -32,9 +60,38 @@ policy checks and cross-layer findings in a local engineering workspace.
 Open the [portable preview](console/FabricWise_Console_Preview.html) locally
 after cloning or downloading the repository, or follow the
 [local console installation guide](console/README.md) to import and evaluate
-embedded JSON requests through the Python-backed console. All nine portable
+embedded JSON requests through the Python-backed console. All nineteen portable
 assessments are synthetic, including the RoCEv2, InfiniBand and congestion
 scenarios. Double-clicking `console/index.html` also opens the offline preview.
+
+
+
+### Industry demonstration projects
+
+Each project is a separate engine-validated infrastructure model; the legacy
+diagnostic cases intentionally reuse a baseline to isolate individual failures.
+
+| Project | Modeled architecture | Inventory | Example verdict |
+|---|---|---|---|
+| Atlas AI Training | Fully meshed 2-spine / 4-leaf Ethernet Clos | 4 GPUs, 4 NICs, 12 cables | NOT_READY |
+| Orion HPC | Independent single-tier InfiniBand rails | 4 GPUs, 4 NICs, 4 cables | INDETERMINATE |
+| Meridian AI Inference | Single spine / 2 leaves, RoCEv2 | 2 GPUs, 2 NICs, 4 cables | NOT_READY |
+
+![Orion dual-rail InfiniBand topology](console/screenshots/orion-hpc.png)
+
+![Meridian inference pod topology](console/screenshots/meridian-ai.png)
+
+### Private local operation
+
+No FabricWise cloud account, API key or upload service is required. Imported
+requests are processed in memory by the loopback-only adapter, and the offline
+preview cannot make network requests. Likely credential fields and common
+secret formats are rejected, with generic errors. Saved views are session-only.
+Full reports and drafts can still contain private infrastructure metadata; use
+the aggregate-only **Shareable summary** export when appropriate and review
+even that summary before sharing. Run under a trusted OS account; do not expose
+the service publicly or include real inputs in Git commits. See
+[Security policy](SECURITY.md) and [Beta privacy model](docs/PRIVACY.md).
 
 ## Why FabricWise?
 
@@ -47,7 +104,8 @@ FabricWise identifies which requirements are satisfied, contradicted or
 unverified, and which infrastructure dependencies require investigation.
 It is designed to complement tools such as NetBox, NVIDIA DCGM, NCCL,
 NVIDIA Cluster Readiness Engine, Slurm, Kubernetes and Prometheus. These
-are potential evidence sources, not implemented integrations with their APIs.
+include native NetBox and Prometheus adapters, compatible DCGM exporter paths,
+and normalized imports for other sources; see the integration setup for limits.
 
 ## Infrastructure topology
 
@@ -243,7 +301,7 @@ evidence integration and limitations.
 
 ## Reproducible synthetic assessments
 
-The six packaged examples exercise the real engine with modeled inputs,
+The nineteen packaged examples exercise the real engine with modeled inputs,
 not physical measurements.
 
 | Example | Readiness | Exit |
@@ -255,15 +313,22 @@ not physical measurements.
 | `shared_failure_domain` | NOT_READY | 1 |
 | `incomplete_evidence` | INDETERMINATE | 2 |
 
-The ready example is scoped to its compute requirements.
+The ready example is scoped to its compute requirements. Three additional industry projects are listed above.
 
-Additional repository scenarios:
+Additional diagnostic scenarios:
 
 | Request | Result |
 |---|---|
 | `roce_v2_pfc_mismatch` | NOT_READY — scoped PFC mismatch |
 | `infiniband_active_ports` | INDETERMINATE — transport checks pass, operational evidence remains incomplete |
 | `roce_v2_congestion` | NOT_READY — ignored CNP rate exceeds selected threshold |
+| `roce_v2_queue_congestion` | NOT_READY — ECN and sampled host queue occupancy exceed thresholds |
+| `numa_affinity_local` | READY — scoped locality requirements met |
+| `numa_affinity_cross` | NOT_READY — verified cross-NUMA pair |
+| `numa_affinity_missing` | INDETERMINATE — locality evidence missing |
+| `qualification_pass` | READY — synthetic qualification thresholds passed |
+| `qualification_fail` | NOT_READY — temperature, ECC and NCCL threshold failures |
+| `qualification_missing` | INDETERMINATE — scoped test evidence missing |
 
 ```bash
 fabricwise assess --request examples/assessments/roce_v2_pfc_mismatch.yaml
@@ -271,9 +336,10 @@ fabricwise assess --request examples/assessments/infiniband_active_ports.yaml
 fabricwise assess --request examples/assessments/roce_v2_congestion.yaml
 ```
 
-These three requests are also embedded in the portable console, selectable
-by name, and can be re-evaluated in the Python-backed console. The six
-packaged CLI examples remain separate.
+All nineteen requests are selectable in the portable console and can be
+re-evaluated through the Python-backed console or `fabricwise examples run NAME`.
+The locality examples classify operational connectivity as advisory to isolate
+the locality policy; their results are not packet-delivery guarantees.
 
 ### Compare assessment snapshots
 

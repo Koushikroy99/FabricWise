@@ -1,0 +1,19 @@
+{
+  "src/main.tsx": "6fd117479ef40b167fefc4079ad2574199a9a1e75e9a0bf1a35c84a78b54cfd8",
+  "src/atelier.css": "e87aef1f6425f4068359672e9063705505e2ace96c5be383beb6dc18817c5716",
+  "src/style.css": "83cba92de2dda89a0348dfeb671a3d6fee04bb48c889128b63cda09a043011b0",
+  "src/precision.css": "400bdfb4305039fefb75d85fca256270b831545cfdab1229df62f1ea47c21c2a",
+  "src/views.tsx": "f975f9a8393853b7ae7582769f9c7206c204f5ef79582e7cfdd101d3987b945c",
+  "src/explorer.tsx": "ec692909f74ee8b40bcdfd5a07b5071c46682e79c76e6ba7f1dcd368bac5b755",
+  "src/types.ts": "a15d86f2fbd85f2f38a29a8a994d7c7dd17c03f69dd0ee5d22ab21551675dad4",
+  "src/assets/fabricwise-wordmark.png": "9fc0032b8bd744b87f78006763e636ff11561f9ef131c553b5c4299fc8ee1eb0",
+  "index.html": "d682cf8eb1f2abf5abce40a7462f894e765d01b1bdf5f8cd9b5304448d8361a2",
+  "src/dashboard.tsx": "f5bebd76acb5e29018ec9a4824e5c45ece475efd6615dfa5e926b7b96f9ba22b",
+  "src/topology-intelligence.tsx": "c0142a863d6ae00ae1968a9c0fd10c55fbb6d9e0fa16bee009544255e190cf09",
+  "src/topology-intelligence.css": "0405b15768dbe6d90e72bf7a3dc4c1654e146c5b5ac04ee4f67bd61a76d5a6b1",
+  "src/product-workspace.tsx": "b9de98f3990f6368e5dfd1a4e72a354dd45eca90c9f780cce0179b78ffd0b129",
+  "src/product.css": "313c717945297fbd9530684eb62f773eb05b5555341eab1f6d8fec00b4e1e25e",
+  "src/beta-workspace.tsx": "d080acc1cce54ebe45b72196eaa483c2c8298f71bde63d8b5ec98ceae422642b",
+  "src/device-glyph.tsx": "13478d4f8e8726f43d144d4f277abc64b27421e463e5929e16d8a8f4aea55077",
+  "src/privacy.ts": "15168c7682fce75d0d66efa6beb9459da5df15a57681f555480da859684d7b0a"
+}

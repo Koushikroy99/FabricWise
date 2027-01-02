@@ -15,11 +15,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_release_version_matches_metadata(capsys):
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert __version__ == metadata["project"]["version"] == "0.2.0a1"
+    assert __version__ == metadata["project"]["version"] == "0.9.0b5"
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert capsys.readouterr().out.strip() == "FabricWise 0.2.0a1"
+    assert capsys.readouterr().out.strip() == "FabricWise 0.9.0b5"
 
 
 @pytest.mark.parametrize("filename", ["README.md", "docs/INDEX.md", "CHANGELOG.md"])

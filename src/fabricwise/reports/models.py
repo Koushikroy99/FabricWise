@@ -1,7 +1,7 @@
 """Versioned report envelope; no assessment execution during rendering."""
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import model_serializer, model_validator
 
 from fabricwise.assessment.results import CrossLayerAssessment
 from fabricwise.assessment.summary import finding_id, summarize
@@ -16,6 +16,28 @@ class AssessmentReport(StrictModel):
     workload_policy: WorkloadPolicy | None = None
     raw_evidence_values_omitted: Literal[True] = True
     assessment: CrossLayerAssessment
+
+    def _preserve_legacy_network_fields(self, policy_data):
+        """Keep absent optional transport fields absent in saved early-alpha reports."""
+        if self.workload_policy is not None and isinstance(policy_data, dict):
+            net = self.workload_policy.workload.network
+            serialized = policy_data.get("workload", {}).get("network")
+            if isinstance(serialized, dict):
+                for field in ("roce_v2", "infiniband", "congestion"):
+                    if field not in net.model_fields_set and getattr(net, field) is None:
+                        serialized.pop(field, None)
+        return policy_data
+
+    def serialized_workload_policy(self):
+        if self.workload_policy is None:
+            return None
+        return self._preserve_legacy_network_fields(self.workload_policy.model_dump(mode="json"))
+
+    @model_serializer(mode="wrap")
+    def serialize_saved_report(self, handler):
+        data = handler(self)
+        self._preserve_legacy_network_fields(data.get("workload_policy"))
+        return data
 
     @model_validator(mode="after")
     def verify_summary(self) -> "AssessmentReport":
@@ -63,5 +85,8 @@ def make_report(result: CrossLayerAssessment, policy: WorkloadPolicy | None = No
         if report:
             for p in report["provenance"]:
                 p["original"]["value"] = None
+    # Current reports retain the current normalized policy shape. Historical
+    # reports loaded from disk retain their original optional field presence.
+    canonical_policy = WorkloadPolicy.model_validate(policy.model_dump(mode="python")) if policy else None
     return AssessmentReport(assessment=CrossLayerAssessment.model_validate(data),
-                            workload_policy=policy, synthetic=synthetic)
+                            workload_policy=canonical_policy, synthetic=synthetic)

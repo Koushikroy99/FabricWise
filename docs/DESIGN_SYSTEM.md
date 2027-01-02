@@ -3,9 +3,7 @@
 ## Design intent
 An original, compact engineering tool for workload allocation readiness, not
 a live monitoring dashboard. Prioritize the verdict, blocking findings, actual
-modeled relationships and referenced observations. The supplied observability
-and infrastructure references inform density, readability and progressive
-disclosure, not reproduction of proprietary UI or branding.
+modeled relationships and referenced observations. Use density, readability and progressive disclosure to communicate technical information.
 
 | Role | Dark | Light |
 | --- | --- | --- |
@@ -50,16 +48,23 @@ Readiness decisions and check counts are engine-derived, not health scores.
 The topology displays declared physical relationships, not proven reachability
 or live traffic. The allocation view reflects the actual selected resources.
 Speed bars show referenced observations against policy, not time series.
-Synthetic records are explicitly labeled. No new device access, no hosted
-service or public release. Full accessibility and cross-browser audits remain
+Synthetic records are explicitly labeled. No automatic device access or hosted service. Full accessibility and cross-browser audits remain
 unverified.
 
 
 ## Explorer controls
-The uploaded FabricWise wordmark alone appears in the sidebar, using the same
-alpha mask for both themes. The two approved renderings are available as PNGs.
+The FabricWise wordmark appears in the sidebar, with light and dark PNG variants.
 The original table explorer provides explicit query conditions, local saved
 views, column selection, grouping, density, sorting and paging. Overview
 visualizations show real declared fabric, selected allocation, check families
 and synthetic assessment comparisons. Neither the UI nor its data model
 implements a live time series, agent tracing, or an AI query builder.
+
+## Overview layout
+
+Use the graphite dark and neutral light palette with compact navigation, muted borders and semantic issue colors. Default Overview combines
+Fabric, NUMA, Accelerators and Checks; figures can expand without losing the selected
+assessment. The moving cable traces are illustrative topology links, not measured
+traffic; users can pause them and reduced-motion settings suppress them.
+The project catalog groups engine-backed records by use case and distinguishes synthetic
+examples from imported evidence. Do not represent absent evidence as healthy status.

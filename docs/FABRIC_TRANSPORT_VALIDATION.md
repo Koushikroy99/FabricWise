@@ -99,9 +99,8 @@ fabricwise assess --request examples/assessments/infiniband_active_ports.yaml
 | RoCEv2 PFC mismatch | NOT_READY | One scoped PFC state violates policy; other transport requirements pass |
 | InfiniBand active ports | INDETERMINATE | Transport requirements pass, but existing end-to-end operational evidence remains unestablished |
 
-These requests are separate from the six bundled CLI examples, but included
-in the nine-scenario portable console. Select them in either console or
-run them using the CLI. They use synthetic data, not measurements
+These requests are included in the twelve-scenario CLI catalog and portable
+console. Select them in either console or run them using the CLI. They use synthetic data, not measurements
 of a real GPU cluster.
 
 The profile fields and evidence vocabulary are additive to the alpha
@@ -119,3 +118,18 @@ outside this implementation.
 
 For optional host congestion thresholds and local evidence collection,
 see [local hardware telemetry](LOCAL_TELEMETRY.md).
+
+### Optional observed queue occupancy
+
+The RoCEv2 congestion policy accepts `max_queue_occupancy_bytes` (nonnegative integer).
+When enabled, every selected host NIC port in scope needs a fresh observed
+`host_max_queue_occupancy_bytes` record with a supported byte unit, method
+`queue_snapshot_max`, and scope `host-port`. The input is the maximum occupancy
+of the sampled queues at that mapped host port, not a switch queue measurement.
+The source must provide the precomputed maximum; no queue telemetry collector is
+implied. Whole normalized bytes at or below the workload maximum pass.
+Missing, stale, conflicting, nonintegral, or wrong-context evidence is unresolved.
+Omission preserves previous reports and assessment identities.
+The synthetic `roce_v2_queue_congestion` example illustrates an ECN-rate and queue
+occupancy failure together. It makes no claim of observed production congestion,
+root cause, or NCCL/collective performance.

@@ -12,6 +12,7 @@ from fabricwise.models.workload import EvidenceRequirement, NetworkRequirements
 class Metric:
     attribute: str
     field: str
+    method: str = "counter_delta_rate"
 
 
 METRICS = (
@@ -20,6 +21,7 @@ METRICS = (
     Metric("interface_rx_drop_rate", "max_rx_drops_per_second"),
     Metric("roce_cnp_sent_rate", "max_cnp_sent_per_second"),
     Metric("roce_cnp_handled_rate", "max_cnp_handled_per_second"),
+    Metric("host_max_queue_occupancy_bytes", "max_queue_occupancy_bytes", "queue_snapshot_max"),
 )
 HOST_ATTRIBUTES = frozenset(["dcqcn_state", *(m.attribute for m in METRICS)])
 
@@ -42,7 +44,7 @@ def evidence_requirements(net: NetworkRequirements) -> dict[str, EvidenceRequire
     return {
         attr: EvidenceRequirement(
             required_type=EvidenceType.OBSERVED, max_age_seconds=p.max_age_seconds,
-            measurement_method=None if attr == "dcqcn_state" else "counter_delta_rate",
+            measurement_method=next((m.method for m in METRICS if m.attribute == attr), None),
             measurement_scope="host-port",
         )
         for attr in thresholds(net)
@@ -92,6 +94,9 @@ def evaluate(ctx):
         result.append(finding(ctx, "FW-NET-007", f"network.congestion.{attr}", combine(outcomes),
                               f"Policy limit/state={target}; observed host ports={values}.",
                               resources=ids + invalid, evidence=ctx.evidence_ids(ids + invalid, attr),
-                              limitations=["Sampled host-port counters, not a proof of DCQCN algorithm behavior, load, "
-                                           "end-to-end congestion absence, or switch queue health."]))
+                              limitations=(["Maximum supplied queue occupancy at a host-port snapshot; not switch queues, "
+                                            "continuous utilization or workload performance."]
+                                           if attr == "host_max_queue_occupancy_bytes" else
+                                           ["Sampled host-port counters, not a proof of DCQCN algorithm behavior, load, "
+                                            "end-to-end congestion absence, or switch queue health."])))
     return result

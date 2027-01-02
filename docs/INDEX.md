@@ -31,3 +31,11 @@
 - [Security review](SECURITY_AUDIT.md)
 - [Dependency review](DEPENDENCY_AUDIT.md)
 - [Contributing](../CONTRIBUTING.md)
+
+## Operational workflows
+- [GPU-to-NIC NUMA locality](GPU_AFFINITY.md)
+- [NUMA locality examples](NUMA_SCENARIOS.md)
+- [Evidence onboarding and workload qualification](EVIDENCE_ONBOARDING.md)
+- [Privacy model](PRIVACY.md)
+- [Team integrations and access setup](TEAM_INTEGRATIONS.md)
+- [Production deployment requirements](PRODUCTION_RELEASE.md)

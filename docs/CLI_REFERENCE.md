@@ -75,7 +75,7 @@ UNKNOWN exit code changes from 1 to 2; input errors now follow the new contract.
     fabricwise examples run ready_workload --format json --output example.json
 
 Examples are packaged with the distribution; they run from any directory.
-All six are synthetic, and run invokes the actual assessment engine.
+All twelve are synthetic, and run invokes the actual assessment engine.
 List and show use terminal format; run accepts all report formats.
 Report requires a generated schema 1.0 JSON file and does not rerun the
 engine. Report validates schema, identity and summary consistency, not
@@ -127,6 +127,6 @@ output directories; file checks are not a concurrent-adversary sandbox.
 
 ## Version
 
-The CLI reports FabricWise 0.2.0a1.
+The CLI reports FabricWise 0.3.0a1.
 All commands, arguments, exit codes and report schemas remain unchanged.
 See VERSIONING_POLICY.md.

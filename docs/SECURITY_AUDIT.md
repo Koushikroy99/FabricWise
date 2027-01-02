@@ -16,7 +16,7 @@ access. No production hardware or external on-runtime service.
 | SEC-06 | MEDIUM | Resolver scanned full evidence list for each claim | Quadratic comparison overhead | Index by resource/semantic attribute; same selection/provenance. Fixed |
 | SEC-07 | MEDIUM | Report envelope accepted invalid recommendation/risk links and stale claim time | Misleading historical report | Validate references and timestamps; no recomputation. Fixed/tested |
 | SEC-08 | MEDIUM | Output checks and atomic publication assume trusted stable directory; parent-directory symlink races are not a sandbox | Concurrent local adversary could redirect location | Use private controlled directory, reject output symlink and input alias, atomic temp publication tested. Residual: full descriptor-relative race protection not implemented across OS |
-| SEC-09 | MEDIUM | Arbitrary metadata strings can contain sensitive values | Accidental disclosure if sharing | Raw evidence values omitted in exported report, diagnostics avoid values; review metadata. Residual, no arbitrary secret detector |
+| SEC-09 | MEDIUM | Arbitrary metadata strings can contain sensitive values | Accidental disclosure if sharing | Raw evidence values omitted in exported report, diagnostics avoid values; review metadata. Beta.2 adds best-effort credential detection, no guarantee for arbitrary secrets. Residual |
 | SEC-10 | MEDIUM | Report content not authenticated | Crafted consistent report may claim READY | Treat files as historical user-supplied records, not independent certification. Residual |
 | SEC-11 | MEDIUM | Bounded graph search still needs CPU and memory, no wall-time quota | Dense graphs can consume resources | Existing max path witnesses (64), packing steps and probe budget plus Input and report hardening caps. Residual: isolate untrusted jobs, use OS time/memory limits |
 | SEC-12 | LOW | Workflow action tags are versioned, not immutable commit hashes | Supply-chain dependency on action publisher | Review/pin full verified SHA at public release; no deployment or secrets, contents: read. Open |
@@ -36,3 +36,13 @@ No penetration testing of production systems was performed.
 
 
 Repeat advisory scans against actual resolved dependency versions before release. Local checks are not a penetration test.
+
+
+## Beta.2 privacy hardening
+
+See [PRIVACY.md](PRIVACY.md) for exact controls and boundaries. The local
+adapter uses in-memory JSON parsing, peer/host/origin checks, explicit
+POST header, no-store, restrictive CSP and no credential echo. Portable
+preview CSP denies network connections. Saved filters no longer use browser
+storage; only the theme preference remains persisted by the application.
+No independent penetration test has been completed. Updated advisory scan results are recorded in DEPENDENCY_AUDIT.md; those results are not security certification.
