@@ -40,18 +40,16 @@ def test_unselected_nics_are_not_assumed():
 
 
 @pytest.mark.parametrize("value,status", [("0", "PASS"), ("1", "FAIL"), ("-1", "UNKNOWN")])
-def test_collected_numa_reaches_report(value, status, tmp_path):
+def test_collected_numa_reaches_report(value, status, pci_sysfs_numa):
     from unittest.mock import patch
 
     from fabricwise.telemetry.collect import collect_pci_numa
 
     req = checked_request(read_document("examples/assessments/numa_affinity_local.yaml"))
-    device = tmp_path / "bus/pci/devices/0000:00:01.0"
-    device.mkdir(parents=True)
-    (device / "numa_node").write_text(value)
+    sysfs = pci_sysfs_numa("0000:00:01.0", value)
     with patch("fabricwise.telemetry.collect.datetime") as clock:
         clock.now.return_value = req.as_of
-        observed, _ = collect_pci_numa("nic-0-0", "fixture-host", "0000:00:01.0", sysfs=tmp_path)
+        observed, _ = collect_pci_numa("nic-0-0", "fixture-host", "0000:00:01.0", sysfs=sysfs)
     req.evidence = [e for e in req.evidence if e.id != "synthetic-numa-nic-0-0"] + observed
     result = execute_request(req).assessment
     finding = next(f for f in result.policy_findings if f.requirement_id == "network.affinity.same_numa")

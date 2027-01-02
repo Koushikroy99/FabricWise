@@ -10,11 +10,9 @@ from fabricwise.telemetry.collect import collect_pci_numa
 
 @pytest.mark.parametrize("value,expected", [("0", 0), ("3", 3), ("-1", None),
                                            ("N/A", None), ("1.5", None), ("", None)])
-def test_pci_numa(tmp_path, value, expected):
-    device = tmp_path / "bus/pci/devices/0000:af:00.0"
-    device.mkdir(parents=True)
-    (device / "numa_node").write_text(value)
-    records, missing = collect_pci_numa("gpu-1", "host-1", "0000:AF:00.0", sysfs=tmp_path)
+def test_pci_numa(pci_sysfs_numa, value, expected):
+    sysfs = pci_sysfs_numa("0000:af:00.0", value)
+    records, missing = collect_pci_numa("gpu-1", "host-1", "0000:AF:00.0", sysfs=sysfs)
     if expected is None:
         assert records == [] and missing == ["device_numa_node"]
     else:

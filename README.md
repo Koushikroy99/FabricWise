@@ -10,7 +10,7 @@
   [![Python](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](docs/INSTALLATION.md)
   [![Stage](https://img.shields.io/badge/Stage-beta_candidate-orange.svg)](CHANGELOG.md)
 
-  [Quickstart](docs/QUICKSTART.md) · [Documentation](docs/INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md)
+  [Quickstart](docs/QUICKSTART.md) · [Documentation](docs/INDEX.md) · [Releases](https://github.com/Koushikroy99/FabricWise/releases) · [Contributing](CONTRIBUTING.md)
 </div>
 
 FabricWise is an open-source, vendor-neutral infrastructure validation framework
@@ -22,51 +22,60 @@ allocation meets declared workload requirements.
 The assessment engine is offline-first. An optional local collector exports
 hardware observations for subsequent assessment.
 
-## Current beta release
+## Engineering Console — Overview
 
-FabricWise v0.9.0-beta.5 provides an offline engineering console, workload
-readiness assessment, GPU-to-NIC locality and device/connection inspection.
-The optional team integration workspace provides project-scoped access and
-read-only evidence collection. See the [changelog](CHANGELOG.md) for release history.
+Explore workload readiness, the modeled fabric, GPU-to-NIC locality, candidate
+allocation, and policy findings from one local workspace.
 
-- **Topology and locality:** green same-NUMA, amber cross-NUMA and neutral
-  unresolved paths. Animated traces are illustrative, not measured traffic.
-- **Investigation:** inspect GPU, NIC, switch, node and connection attributes,
-  related findings and evidence within the current workspace.
-- **Qualification and onboarding:** map evidence to inventory, evaluate
-  operator-defined thresholds, compare snapshots and export reports.
-- **Integrations:** native read-only NetBox, Prometheus, Zabbix and Redfish
-  connectors, normalized evidence import and an HTTPS evidence gateway.
-  Other vendor entries describe supported import or gateway workflows, not
-  certified native integrations.
+![FabricWise main Engineering Console dashboard](console/screenshots/overview-desktop.png)
 
-[NUMA examples](docs/NUMA_SCENARIOS.md) · [Evidence onboarding](docs/EVIDENCE_ONBOARDING.md) · [Integration setup](docs/TEAM_INTEGRATIONS.md) · [Deployment requirements](docs/PRODUCTION_RELEASE.md)
+## Quick preview
 
-![Atlas NUMA locality and cross-boundary traces](console/screenshots/numa-atlas_roce.png)
+Clone or download the repository, extract it, and open either of these HTML
+files directly in your browser. No Python or Node.js installation is required
+for the offline demonstrations.
 
-![Integration connector catalog (offline demonstration)](console/screenshots/integration-demo-catalog.png)
+| Workspace | File path from the repository root |
+|---|---|
+| Engineering Console | [`console/FabricWise_Console_Preview.html`](console/FabricWise_Console_Preview.html) |
+| Integration workspace | [`console/demo/FabricWise_Integration_Preview.html`](console/demo/FabricWise_Integration_Preview.html) |
 
-All demonstration projects use fictional infrastructure and synthetic evidence.
-Physical hardware validation, enterprise hosting and independent security review
-remain outstanding.
+```text
+FabricWise/
+└── console/
+    ├── FabricWise_Console_Preview.html
+    └── demo/
+        └── FabricWise_Integration_Preview.html
+```
 
-## Engineering console
+GitHub displays HTML source rather than running these previews; download and
+open the files locally. The preview uses synthetic, engine-generated assessment
+data. Importing and re-evaluating new assessments requires the
+[full local console](console/README.md). The integration demo simulates
+connector workflows without live connections or credentials.
 
-Explore GPU workload readiness, infrastructure relationships, evidence,
-policy checks and cross-layer findings in a local engineering workspace.
+## Releases
 
-![FabricWise readiness overview](console/screenshots/overview-desktop.png)
+**Current version: `v0.9.0-beta.5`** · Python distribution: `0.9.0b5`
 
-Open the [portable preview](console/FabricWise_Console_Preview.html) locally
-after cloning or downloading the repository, or follow the
-[local console installation guide](console/README.md) to import and evaluate
-embedded JSON requests through the Python-backed console. All nineteen portable
-assessments are synthetic, including the RoCEv2, InfiniBand and congestion
-scenarios. Double-clicking `console/index.html` also opens the offline preview.
+- [Releases](https://github.com/Koushikroy99/FabricWise/releases) — published packages and tags.
+- [Changelog](CHANGELOG.md) — version history and changes.
+- [Versioning policy](docs/VERSIONING_POLICY.md) — API and schema compatibility.
 
+This is beta software. Physical hardware validation, enterprise hosting and
+independent security review remain outstanding.
 
+## Fabric topology
 
-### Industry demonstration projects
+Model GPU, NIC, switch and fabric relationships, physical connectivity,
+resource affinity, bounded path redundancy and hypothetical failure impact.
+
+![Fabric topology inspection](console/screenshots/topology-desktop.png)
+
+Modeled connectivity is not proof of operational routing or packet delivery.
+See [graph engine documentation](docs/GRAPH_ENGINE.md).
+
+## Industry demonstration projects
 
 Each project is a separate engine-validated infrastructure model; the legacy
 diagnostic cases intentionally reuse a baseline to isolate individual failures.
@@ -81,43 +90,17 @@ diagnostic cases intentionally reuse a baseline to isolate individual failures.
 
 ![Meridian inference pod topology](console/screenshots/meridian-ai.png)
 
-### Private local operation
+## NUMA and GPU-to-NIC locality
 
-No FabricWise cloud account, API key or upload service is required. Imported
-requests are processed in memory by the loopback-only adapter, and the offline
-preview cannot make network requests. Likely credential fields and common
-secret formats are rejected, with generic errors. Saved views are session-only.
-Full reports and drafts can still contain private infrastructure metadata; use
-the aggregate-only **Shareable summary** export when appropriate and review
-even that summary before sharing. Run under a trusted OS account; do not expose
-the service publicly or include real inputs in Git commits. See
-[Security policy](SECURITY.md) and [Beta privacy model](docs/PRIVACY.md).
+Inspect host-local GPU-to-NIC relationships using observed NUMA evidence.
+Green paths indicate same-NUMA locality, amber paths indicate cross-NUMA
+locality, and neutral dashed paths indicate unresolved evidence.
 
-## Why FabricWise?
+![Atlas NUMA topology and locality assessment](console/screenshots/numa-atlas_roce.png)
 
-GPU inventory, network configuration and diagnostic evidence often exist
-across separate systems. A healthy server inventory alone cannot establish
-whether a distributed workload has sufficient GPU memory, suitable link
-speeds, redundant paths or relevant operational evidence.
+See [NUMA examples](docs/NUMA_SCENARIOS.md) and [GPU affinity](docs/GPU_AFFINITY.md).
 
-FabricWise identifies which requirements are satisfied, contradicted or
-unverified, and which infrastructure dependencies require investigation.
-It is designed to complement tools such as NetBox, NVIDIA DCGM, NCCL,
-NVIDIA Cluster Readiness Engine, Slurm, Kubernetes and Prometheus. These
-include native NetBox and Prometheus adapters, compatible DCGM exporter paths,
-and normalized imports for other sources; see the integration setup for limits.
-
-## Infrastructure topology
-
-Model GPU, NIC, switch and fabric relationships, physical connectivity,
-resource affinity, bounded path redundancy and hypothetical failure impact.
-
-![Fabric topology inspection](console/screenshots/topology-desktop.png)
-
-Modeled connectivity is not proof of operational routing or packet delivery.
-See [graph engine documentation](docs/GRAPH_ENGINE.md).
-
-### Accelerators and interconnects
+## Accelerators and interconnects
 
 ![Modeled GPU, NIC, accelerator and ownership relationships](console/screenshots/accelerators-desktop.png)
 
@@ -137,7 +120,7 @@ negotiated link speed, fabric requirements, QoS and current evidence.
 Workload-specific requirements and classifications define the checks applied
 by the engine. A proposed allocation is not a resource reservation.
 
-### Candidate allocation
+## Candidate allocation
 
 ![Candidate allocation of compute nodes and GPU resources](console/screenshots/allocation-desktop.png)
 
@@ -219,6 +202,32 @@ requirements applicable to a workload.
 
 See the [policy engine](docs/POLICY_ENGINE.md) and
 [policy reference](docs/POLICY_REFERENCE.md).
+
+## Why FabricWise?
+
+GPU inventory, network configuration and diagnostic evidence often exist
+across separate systems. A healthy server inventory alone cannot establish
+whether a distributed workload has sufficient GPU memory, suitable link
+speeds, redundant paths or relevant operational evidence.
+
+FabricWise identifies which requirements are satisfied, contradicted or
+unverified, and which infrastructure dependencies require investigation.
+It is designed to complement tools such as NetBox, NVIDIA DCGM, NCCL,
+NVIDIA Cluster Readiness Engine, Slurm, Kubernetes and Prometheus. These
+include native NetBox and Prometheus adapters, compatible DCGM exporter paths,
+and normalized imports for other sources; see the integration setup for limits.
+
+## Private local operation
+
+The offline Engineering Console does not require a FabricWise cloud account, API key or upload service. Imported
+requests are processed in memory by the loopback-only adapter, and the offline
+preview cannot make network requests. Likely credential fields and common
+secret formats are rejected, with generic errors. Saved views are session-only.
+Full reports and drafts can still contain private infrastructure metadata; use
+the aggregate-only **Shareable summary** export when appropriate and review
+even that summary before sharing. Run under a trusted OS account; do not expose
+the service publicly or include real inputs in Git commits. See
+[Security policy](SECURITY.md) and [Beta privacy model](docs/PRIVACY.md).
 
 ## Architecture
 
@@ -341,7 +350,7 @@ re-evaluated through the Python-backed console or `fabricwise examples run NAME`
 The locality examples classify operational connectivity as advisory to isolate
 the locality policy; their results are not packet-delivery guarantees.
 
-### Compare assessment snapshots
+## Compare assessment snapshots
 
 ![Synthetic assessment comparison](console/screenshots/snapshot-comparison.png)
 
@@ -362,35 +371,30 @@ fabricwise report --input assessment.json --format markdown --output assessment.
 Use fresh output filenames or explicitly request overwrite.
 See [report formats](docs/REPORT_FORMATS.md).
 
-## Console workspace tools
+## Evidence onboarding and qualification
 
-### Filter findings
+Map imported evidence to explicitly selected infrastructure resources, evaluate
+workload-specific qualification thresholds, and inspect missing or contradictory
+observations. See [evidence onboarding](docs/EVIDENCE_ONBOARDING.md).
 
-Build focused queries across assessment results using multiple conditions.
+![Workload qualification workspace](console/screenshots/qualification.png)
 
-![Filter builder](console/screenshots/filter-builder.png)
+## Integration workspace
 
-### Configure result tables
+The optional authenticated integration workspace supports project-scoped access,
+native read-only NetBox, Prometheus, Zabbix and Redfish connectors, normalized
+evidence imports and an HTTPS evidence gateway. Other catalog entries are
+import or gateway workflows, not certified native integrations.
 
-Choose the columns and display settings relevant to an investigation.
+![FabricWise integration workspace connector catalog](console/screenshots/integration-demo-catalog.png)
 
-![Display options](console/screenshots/display-options.png)
-
-<details>
-<summary>Light theme and responsive layout</summary>
-
-The console supports an alternative light theme.
-
-![Light theme](console/screenshots/overview-light.png)
-
-The responsive layout supports smaller displays.
-
-<img src="console/screenshots/overview-mobile.png" alt="Responsive mobile overview" width="390">
-</details>
+Open [`console/demo/FabricWise_Integration_Preview.html`](console/demo/FabricWise_Integration_Preview.html)
+locally or follow [integration setup](docs/TEAM_INTEGRATIONS.md) and
+[deployment requirements](docs/PRODUCTION_RELEASE.md).
 
 ## Limitations
 
-FabricWise is alpha software. Local collection is opt-in and separate
+FabricWise is beta software. Local collection is opt-in and separate
 from assessment. It does not provide:
 
 - Continuous/remote telemetry, a hosted multi-tenant monitoring platform,
@@ -404,9 +408,7 @@ Reports are not authenticated operational proof. Review sensitive
 infrastructure metadata before sharing. Use trusted, operator-controlled
 local environments.
 
-GitHub CI run #3 (commit `fd33b1f`) passed Linux, Windows, macOS and the
-console build/adapter checks. This subsequent console update requires its
-own CI run. Physical GPU/RDMA hardware validation remains pending.
+See [CI results](https://github.com/Koushikroy99/FabricWise/actions) for current automated test status. Physical GPU/RDMA hardware validation remains pending.
 
 ## Documentation
 

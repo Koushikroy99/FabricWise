@@ -45,3 +45,26 @@ def make_policy_evidence(policy_stamp):
         return Evidence(id=id, resource_id=resource, attribute=attribute, value=value, unit=unit,
                         evidence_type=kind, source_id="synthetic", observed_at=ts, collected_at=ts)
     return make
+
+
+@pytest.fixture
+def pci_sysfs_numa(tmp_path, monkeypatch):
+    """Exercise actual sysfs-style paths where supported, mock file reads on Windows."""
+    import sys
+
+    def prepare(bdf, value):
+        device = tmp_path / "bus" / "pci" / "devices" / bdf.lower()
+        attribute = device / "numa_node"
+        if sys.platform == "win32":
+            # NTFS does not allow colons in directory names; exercise the
+            # same collector/evidence path without creating a Linux-only tree.
+            def read(path):
+                assert path == attribute
+                return value.strip()
+            monkeypatch.setattr("fabricwise.telemetry.collect._read", read)
+        else:
+            device.mkdir(parents=True)
+            attribute.write_text(value, encoding="ascii")
+        return tmp_path
+
+    return prepare

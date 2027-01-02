@@ -1,4 +1,5 @@
 import copy
+import sys
 
 import pytest
 
@@ -143,6 +144,21 @@ def test_prometheus_export():
         convert(pair)
 
 
+def test_pci_link_observations_portable(tmp_path, monkeypatch):
+    from fabricwise.telemetry.collect import collect_pci_link
+
+    base = tmp_path / "bus" / "pci" / "devices" / "0000:01:00.0"
+    reads = {base / "numa_node": "0", base / "current_link_width": "16",
+             base / "current_link_speed": "32.0 GT/s PCIe"}
+    monkeypatch.setattr("fabricwise.telemetry.collect._read", reads.get)
+    records, unavailable = collect_pci_link("gpu", "source", "0000:01:00.0", "gpu", sysfs=tmp_path)
+    assert not unavailable
+    assert {r.attribute: r.value for r in records} == {
+        "device_numa_node": 0, "gpu_pcie_link_width": 16, "gpu_pcie_link_speed": 32.0,
+    }
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux PCI sysfs directory names are unsupported on Windows")
 def test_pci_observations(tmp_path):
     from fabricwise.telemetry.collect import collect_pci_link, inspect_pci_hierarchy
 
@@ -150,7 +166,7 @@ def test_pci_observations(tmp_path):
     path.mkdir(parents=True)
     root = tmp_path / "bus/pci/devices"
     root.mkdir(parents=True)
-    (root / "0000:01:00.0").symlink_to(path)
+    (root / "0000:01:00.0").symlink_to(path, target_is_directory=True)
     (path / "numa_node").write_text("0")
     (path / "current_link_width").write_text("16")
     (path / "current_link_speed").write_text("32.0 GT/s PCIe")
